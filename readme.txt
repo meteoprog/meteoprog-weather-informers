@@ -2,9 +2,9 @@
 Contributors: meteoprog
 Tags: weather, weather widget, weather forecast, local weather, live weather
 Requires at least: 4.9
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ Widgets are free, unlimited, and easy to embed using Gutenberg, Elementor, short
 * Admin preview with "Copy" buttons.
 * Responsive admin interface (mobile-friendly).
 * WP-CLI support for managing keys, defaults, and cache.
-* ✅ Legacy support: works on WordPress 4.9+ and PHP 5.6+ (also tested on PHP 8.3/8.4).
+* ✅ Legacy support: works on WordPress 4.9+ and PHP 5.6+ (also tested on PHP 8.3–8.6).
 
 **Integrations:**
 * ✅ **Gutenberg Block** — modern block with dynamic informer selector (REST API).
@@ -128,19 +128,24 @@ Yes. Example commands:
 - `wp meteoprog-weather-informers clear-cache` — clear cache only  
 
 = Will the informer slow down my site? =
-**No.**  
+The impact is minimal. Scripts are loaded only on pages that contain an informer.
 
-The plugin first enqueues a **local script** `loader-fallback.js` from your WordPress site.  
-That script then **asynchronously** loads the actual `loader.js` from the Meteoprog CDN.  
+The plugin enqueues a small **local script** `loader-fallback.js` in the footer.  
+After the page has been parsed, it loads the Meteoprog `loader.js` from the CDN **asynchronously**, so it does not block rendering.  
+The widgets appear after the main content, similar to YouTube or Twitter embeds.
 
-This approach is required by [WordPress.org plugin guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/#7-plugins-may-not-track-users-without-their-consent), and ensures that:
+The plugin also works with caching and optimization plugins (WP Rocket, LiteSpeed Cache, Autoptimize and others), including "delay JavaScript" modes. With such modes the widget may appear only after the first user interaction.
 
-* No external scripts are loaded during the initial HTML render.
-* Informers are added asynchronously and **do not block rendering**.
-* Core Web Vitals and page performance are unaffected.
-* The widget is embedded **after the main content has loaded**, similar to YouTube or Twitter embeds.
+= My site uses a Content Security Policy (CSP). What should I allow? =
+Allow the Meteoprog CDN and the web font it uses:
 
-✅ As a result, informers **do not slow down your site** and work even on caching/CDN setups without issues.
+* `script-src` and `connect-src`: `https://cdn.meteoprog.net`
+* `img-src`: `https://cdn.meteoprog.net`
+* `style-src`: `'unsafe-inline'` (the widget styles are injected inline)
+* `font-src`: `https://fonts.gstatic.com`
+
+The plugin prints a small inline script with the informer IDs. If your policy blocks inline scripts, the widgets still load: the plugin also finds them on the page.  
+To serve the loader from your own domain or proxy, use the `meteoprog_loader_url` filter.
 
 
 = Development & Testing =
@@ -148,7 +153,7 @@ This approach is required by [WordPress.org plugin guidelines](https://developer
 The source code is available on [GitHub](https://github.com/meteoprog/meteoprog-weather-informers).
 
 This plugin is developed in the open and tested automatically via **GitHub Actions CI**.  
-The continuous integration pipeline runs automated builds across multiple WordPress (4.9–6.9) and PHP (5.6–8.4) versions, ensuring full backward compatibility and stable operation on both legacy and modern environments.
+The continuous integration pipeline runs automated builds across multiple WordPress (4.9–7.2) and PHP (5.6–8.6) versions, ensuring full backward compatibility and stable operation on both legacy and modern environments.
 
 We welcome issues and pull requests on GitHub.
 
@@ -175,6 +180,13 @@ This plugin connects to the Meteoprog services to display widgets.
 
 2. https://cdn.meteoprog.net — the visitor’s browser loads a small JavaScript file from the Meteoprog CDN to render the widgets. As with any CDN, the visitor’s IP address and browser information are transmitted as part of the HTTPS request. This is standard browser behavior.
 
+3. https://fonts.gstatic.com (Google Fonts) — the widget styles loaded from the Meteoprog CDN use the Roboto web font, so the visitor’s browser downloads font files from Google’s font servers. Google receives the visitor’s IP address and browser information as part of these requests. Google Privacy Policy: https://policies.google.com/privacy
+
+The first two services are provided by Meteoprog and are subject to its terms and privacy policy:
+
+* Terms of Use (User Agreement): https://billing.meteoprog.com/p/user_agreement
+* Privacy Policy: https://billing.meteoprog.com/p/privacy_policy
+
 No personal data is collected or stored by the plugin itself.
    
 
@@ -185,6 +197,17 @@ No personal data is collected or stored by the plugin itself.
 
 
 == Changelog ==
+
+= 1.0.5 =
+* 🐞 Fixed: weather widgets did not appear in classic (non-block) themes such as Twenty Twenty-One.
+* 🛡 More robust with optimization and caching plugins that delay, reorder or block inline scripts.
+* ⚡ Faster first widget display in classic themes (preconnect to the CDN).
+* 📝 External Services and privacy text now mention Google Fonts used by the widget styles; new FAQ about Content Security Policy.
+* 🆕 Confirmed full compatibility with WordPress 7.1 and 7.2.
+* 🛠 Updated "Tested up to" to 7.2.
+* ✅ Tested on PHP 8.5 and 8.6.
+* 🔒 Data cleanup now uses prepared SQL queries; only the plugin's own cache entries are removed.
+* 📝 Added Terms of Use and Privacy Policy links to the External Services section.
 
 = 1.0.4 =
 * 🆕 Confirmed full compatibility with WordPress 7.0.
@@ -221,6 +244,9 @@ No personal data is collected or stored by the plugin itself.
 * ✅ Legacy WordPress/PHP support (4.9+, PHP 5.6+; tested on PHP 8.3/8.4).
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+🐞 Fixes widgets not appearing in classic (non-block) themes. Compatibility update for WordPress 7.1 and 7.2.
 
 = 1.0.4 =
 Compatibility update for WordPress 7.0. No functional changes required.
