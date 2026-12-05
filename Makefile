@@ -17,6 +17,8 @@ IMAGE_PHP74=custom-php74
 IMAGE_PHP81=custom-php81
 IMAGE_PHP83=custom-php83
 IMAGE_PHP84=custom-php84
+IMAGE_PHP85=custom-php85
+IMAGE_PHP86=custom-php86
 
 METEOPROG_DEBUG=1
 METEOPROG_DEBUG_API_KEY=
@@ -90,6 +92,14 @@ build-php84: check-docker
 	DOCKER_BUILDKIT=1 docker build --network=host -f ./docker/Dockerfile.php84 -t $(IMAGE_PHP84) \
 	  --build-arg CACHEBUST=$(shell date +%s) --build-arg UID=$(UID) --build-arg GID=$(GID) .
 
+build-php85: check-docker
+	DOCKER_BUILDKIT=1 docker build --network=host -f ./docker/Dockerfile.php85 -t $(IMAGE_PHP85) \
+	  --build-arg CACHEBUST=$(shell date +%s) --build-arg UID=$(UID) --build-arg GID=$(GID) .
+
+build-php86: check-docker
+	DOCKER_BUILDKIT=1 docker build --network=host -f ./docker/Dockerfile.php86 -t $(IMAGE_PHP86) \
+	  --build-arg CACHEBUST=$(shell date +%s) --build-arg UID=$(UID) --build-arg GID=$(GID) .
+
 # ------------------------------
 # Run tests (template)
 # ------------------------------
@@ -116,7 +126,7 @@ define RUN_TESTS
 	  -e METEOPROG_DEBUG=$(METEOPROG_DEBUG) \
 	  -e METEOPROG_DEBUG_API_KEY=$(METEOPROG_DEBUG_API_KEY) \
 	  -e WP_VERSION=$(2) \
-	  -e TEST_DB_NAME=$(DB_NAME)_$(subst .,_,$(2))_$$RUN_ID \
+	  -e TEST_DB_NAME=$(DB_NAME)_$(subst -,_,$(subst .,_,$(2)))_$$RUN_ID \
 	  -e DB_HOST=$$DB_HOST_REAL \
 	  -e DB_HOST_REAL=$$DB_HOST_REAL \
 	  -e DB_USER=$(DB_USER) \
@@ -196,6 +206,13 @@ php81-wp694: build-php81
 php81-wp70: build-php81
 	$(call RUN_TESTS,$(IMAGE_PHP81),7.0,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
+php81-wp71: build-php81
+	$(call RUN_TESTS,$(IMAGE_PHP81),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
+php81-wp72: build-php81
+	$(call RUN_TESTS,$(IMAGE_PHP81),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
 php81-latest: build-php81
 	$(call RUN_TESTS,$(IMAGE_PHP81),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
@@ -220,6 +237,13 @@ php83-wp694: build-php83
 php83-wp70: build-php83
 	$(call RUN_TESTS,$(IMAGE_PHP83),7.0,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
+php83-wp71: build-php83
+	$(call RUN_TESTS,$(IMAGE_PHP83),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
+php83-wp72: build-php83
+	$(call RUN_TESTS,$(IMAGE_PHP83),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
 php83-latest: build-php83
 	$(call RUN_TESTS,$(IMAGE_PHP83),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
@@ -239,11 +263,46 @@ php84-wp694: build-php84
 php84-wp70: build-php84
 	$(call RUN_TESTS,$(IMAGE_PHP84),7.0,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
+php84-wp71: build-php84
+	$(call RUN_TESTS,$(IMAGE_PHP84),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
+php84-wp72: build-php84
+	$(call RUN_TESTS,$(IMAGE_PHP84),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
 php84-latest: build-php84
 	$(call RUN_TESTS,$(IMAGE_PHP84),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 php84-nightly: build-php84
 	$(call RUN_TESTS,$(IMAGE_PHP84),nightly,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+# -------------------------------------
+# PHP 8.5 — Current stable PHP support
+# -------------------------------------
+
+php85-wp71: build-php85
+	$(call RUN_TESTS,$(IMAGE_PHP85),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
+php85-wp72: build-php85
+	$(call RUN_TESTS,$(IMAGE_PHP85),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+php85-latest: build-php85
+	$(call RUN_TESTS,$(IMAGE_PHP85),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+php85-nightly: build-php85
+	$(call RUN_TESTS,$(IMAGE_PHP85),nightly,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+# -------------------------------------
+# PHP 8.6 — Newest PHP support (WordPress 7.2+)
+# -------------------------------------
+
+# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
+php86-wp72: build-php86
+	$(call RUN_TESTS,$(IMAGE_PHP86),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+
+php86-nightly: build-php86
+	$(call RUN_TESTS,$(IMAGE_PHP86),nightly,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 # -------------------------------------
 # Single test wrappers (auto DB lifecycle)
@@ -259,6 +318,8 @@ test-php81-wp675: start-db php81-wp675 stop-db
 test-php81-wp685: start-db php81-wp685 stop-db
 test-php81-wp694: start-db php81-wp694 stop-db
 test-php81-wp70: start-db php81-wp70 stop-db
+test-php81-wp71: start-db php81-wp71 stop-db
+test-php81-wp72: start-db php81-wp72 stop-db
 
 test-php81-latest: start-db php81-latest stop-db
 
@@ -268,6 +329,8 @@ test-php83-wp675: start-db php83-wp675 stop-db
 test-php83-wp685: start-db php83-wp685 stop-db
 test-php83-wp694: start-db php83-wp694 stop-db
 test-php83-wp70: start-db php83-wp70 stop-db
+test-php83-wp71: start-db php83-wp71 stop-db
+test-php83-wp72: start-db php83-wp72 stop-db
 
 test-php83-latest: start-db php83-latest stop-db
 test-php83-nightly: start-db php83-nightly stop-db
@@ -275,9 +338,21 @@ test-php83-nightly: start-db php83-nightly stop-db
 test-php84-wp685: start-db php84-wp685 stop-db
 test-php84-wp694: start-db php84-wp694 stop-db
 test-php84-wp70: start-db php84-wp70 stop-db
+test-php84-wp71: start-db php84-wp71 stop-db
+test-php84-wp72: start-db php84-wp72 stop-db
 
 test-php84-latest: start-db php84-latest stop-db
 test-php84-nightly: start-db php84-nightly stop-db
+
+test-php85-wp71: start-db php85-wp71 stop-db
+test-php85-wp72: start-db php85-wp72 stop-db
+
+test-php85-latest: start-db php85-latest stop-db
+test-php85-nightly: start-db php85-nightly stop-db
+
+test-php86-wp72: start-db php86-wp72 stop-db
+
+test-php86-nightly: start-db php86-nightly stop-db
 
 
 # -------------------------------------
@@ -355,8 +430,8 @@ plugin-check: check-docker build-php83 dist-docker
 			rm -f "$$LOG_FILE"; touch "$$LOG_FILE"; \
 			WP_PATH="/tmp/wp-check"; mkdir -p "$$WP_PATH"; \
 			{ \
-				echo "[WP] Downloading WordPress 7.0..."; \
-				php -d memory_limit=-1 /usr/local/bin/wp core download --path="$$WP_PATH" --version=7.0 --allow-root; \
+				echo "[WP] Downloading latest WordPress release..."; \
+				php -d memory_limit=-1 /usr/local/bin/wp core download --path="$$WP_PATH" --version=latest --allow-root; \
 				echo "[DB] Preparing database $$DB_NAME ..."; \
 				mariadb --user=$(DB_USER) --password=$(DB_PASS) --host=$$DB_HOST_REAL \
 					-e "DROP DATABASE IF EXISTS $$DB_NAME; CREATE DATABASE $$DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"; \
@@ -411,8 +486,9 @@ test-plugin-check: start-db plugin-check stop-db
 testall: start-db \
 	php56-wp49 \
 	php74-wp58 php74-wp59 \
-	php81-wp62 php81-wp66 php81-wp675 php81-wp685 php81-wp694 php81-wp70 php81-latest \
-	php83-wp62 php83-wp66 php83-wp675 php83-wp685 php83-wp694 php83-wp70 php83-latest php83-nightly php84-latest \
+	php81-wp62 php81-wp66 php81-wp675 php81-wp685 php81-wp694 php81-wp70 php81-wp71 php81-wp72 php81-latest \
+	php83-wp62 php83-wp66 php83-wp675 php83-wp685 php83-wp694 php83-wp70 php83-wp71 php83-wp72 php83-latest php83-nightly php84-latest \
+	php85-wp71 php85-wp72 php85-latest php86-wp72 \
 	stop-db
 	@echo "All test suites have finished."
 

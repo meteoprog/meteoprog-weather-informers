@@ -30,7 +30,7 @@ class ApiTest extends WP_Compat_TestCase {
 
         $ref = new ReflectionClass($api);
         $prop = $ref->getProperty('debug');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
 
         $this->assertTrue($prop->getValue($api));
     }
@@ -75,7 +75,7 @@ class ApiTest extends WP_Compat_TestCase {
         // And debug mode should be disabled when METEOPROG_DEBUG_API_KEY is defined.
         $ref  = new ReflectionClass($api);
         $prop = $ref->getProperty('debug');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
         $this->assertFalse($prop->getValue($api));
 
         remove_all_filters('meteoprog_debug_mode');
@@ -131,7 +131,7 @@ class ApiTest extends WP_Compat_TestCase {
 
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('cache_key');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $key = $method->invoke($api);
         $expected = 'meteoprog_informers_cache_' . md5('unique-key-123');
@@ -152,7 +152,7 @@ class ApiTest extends WP_Compat_TestCase {
         // Use Reflection to get the actual cache key
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('cache_key');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
         $key = $method->invoke($api);
 
         // Set a transient with that key and verify it's there
@@ -179,7 +179,7 @@ class ApiTest extends WP_Compat_TestCase {
         // Force debug mode ON
         $ref = new ReflectionClass($api);
         $prop = $ref->getProperty('debug');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
         $prop->setValue($api, true);
 
         $informers = $api->get_informers();
@@ -200,12 +200,12 @@ class ApiTest extends WP_Compat_TestCase {
         // Disable debug mode so cached value is actually used
         $ref = new ReflectionClass($api);
         $prop = $ref->getProperty('debug');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
         $prop->setValue($api, false);
 
         // Get actual cache key
         $method = $ref->getMethod('cache_key');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
         $key = $method->invoke($api);
 
         $dummy = [['id' => 'cached']];
@@ -245,7 +245,7 @@ class ApiTest extends WP_Compat_TestCase {
         // 5. Get cache key using Reflection.
         $ref    = new ReflectionClass($api);
         $method = $ref->getMethod('cache_key');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
         $key = $method->invoke($api);
 
         // 6. Clear transient before test.
@@ -288,7 +288,7 @@ class ApiTest extends WP_Compat_TestCase {
         // Disable debug mode to actually call fetch_from_api()
         $ref = new ReflectionClass($api);
         $prop = $ref->getProperty('debug');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
         $prop->setValue($api, false);
 
         $this->assertTrue($api->validate_key('valid-key'));
@@ -312,7 +312,7 @@ class ApiTest extends WP_Compat_TestCase {
         // Disable debug mode to actually call fetch_from_api()
         $ref = new ReflectionClass($api);
         $prop = $ref->getProperty('debug');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
         $prop->setValue($api, false);
 
         $this->assertFalse($api->validate_key('bad-key'));
@@ -335,7 +335,7 @@ class ApiTest extends WP_Compat_TestCase {
         $api = new Meteoprog_Informers_API();
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('fetch_from_api');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $result = $method->invoke($api, 'testkey');
         $this->assertEquals([], $result);
@@ -354,7 +354,7 @@ class ApiTest extends WP_Compat_TestCase {
         $api = new Meteoprog_Informers_API();
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('fetch_from_api');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $result = $method->invoke($api, 'testkey');
         $this->assertEquals([], $result);
@@ -376,7 +376,7 @@ class ApiTest extends WP_Compat_TestCase {
         $api = new Meteoprog_Informers_API();
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('fetch_from_api');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $result = $method->invoke($api, 'testkey');
         $this->assertEquals(array(array('id' => 'ok')), $result);
@@ -398,7 +398,7 @@ class ApiTest extends WP_Compat_TestCase {
         $api = new Meteoprog_Informers_API();
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('fetch_from_api');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $result = $method->invoke($api, 'testkey');
         $this->assertEquals(array(array('id' => 'indexed')), $result);
@@ -415,7 +415,7 @@ class ApiTest extends WP_Compat_TestCase {
         $api = new Meteoprog_Informers_API();
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('fetch_from_api');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $result = $method->invoke($api, null);
         $this->assertEquals([], $result);
@@ -432,7 +432,7 @@ class ApiTest extends WP_Compat_TestCase {
         $api = new Meteoprog_Informers_API();
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('load_from_array');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $result = $method->invoke($api);
         $this->assertIsArray($result);
@@ -456,7 +456,7 @@ class ApiTest extends WP_Compat_TestCase {
 
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('get_user_agent');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $ua = $method->invoke($api);
 
@@ -472,7 +472,7 @@ class ApiTest extends WP_Compat_TestCase {
 
         $ref = new ReflectionClass($api);
         $method = $ref->getMethod('get_user_agent');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
 
         $first = $method->invoke($api);
         $second = $method->invoke($api);

@@ -219,7 +219,7 @@ class FrontendTest extends WP_Compat_TestCase {
         // Inject API dependency manually to avoid undefined property notices
         $ref = new ReflectionClass(Meteoprog_Informers_Frontend::class);
         $prop = $ref->getProperty('api');
-        $prop->setAccessible(true);
+        $this->make_accessible($prop);
         $prop->setValue($frontendMock, $this->api);
 
         // Simulate Elementor editor mode

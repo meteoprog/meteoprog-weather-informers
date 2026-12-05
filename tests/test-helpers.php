@@ -87,7 +87,7 @@ class HelpersTest extends WP_Compat_TestCase {
         // Reflect to get the actual cache key
         $ref    = new ReflectionClass($api);
         $method = $ref->getMethod('cache_key');
-        $method->setAccessible(true);
+        $this->make_accessible($method);
         $key    = $method->invoke($api);
 
         // Set a transient, call meteoprog_clear_cache(), and verify it's gone

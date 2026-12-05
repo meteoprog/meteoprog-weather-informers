@@ -73,4 +73,21 @@ abstract class WP_Compat_TestCase extends WP_UnitTestCase {
     use EqualToSpecializations;
     use ExpectExceptionMessageMatches;
     use ExpectExceptionObject;
+
+    /**
+     * Make a reflected property/method accessible on every supported PHP version.
+     *
+     * Since PHP 8.1 all reflected members are accessible by default and
+     * setAccessible() is a no-op; PHP 8.5 deprecates calling it. Call it only
+     * where it is still required (PHP < 8.1).
+     *
+     * @param ReflectionProperty|ReflectionMethod $reflector Reflected member.
+     * @return ReflectionProperty|ReflectionMethod The same reflector.
+     */
+    protected function make_accessible( $reflector ) {
+        if ( PHP_VERSION_ID < 80100 ) {
+            $reflector->setAccessible( true );
+        }
+        return $reflector;
+    }
 }
