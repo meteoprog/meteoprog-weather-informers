@@ -30,6 +30,10 @@ class FrontendTest extends WP_Compat_TestCase {
      * signature conflicts between PHPUnit 5.7 (PHP 5.6) and Yoast Polyfills.
      */
     public function prepare_environment() {
+        // Frontend context: older WP test suites keep the screen set by an earlier
+        // test (set_current_screen( 'dashboard' )), which makes is_admin() true.
+        unset( $GLOBALS['current_screen'] );
+
         // Create a mock object for the API dependency
         $this->api = $this->getMockBuilder(stdClass::class)->getMock();
 
@@ -384,14 +388,16 @@ class FrontendTest extends WP_Compat_TestCase {
 
         $this->frontend->enqueue_loader();
 
-        $data = wp_scripts()->get_data( 'meteoprog-loader', 'data' );
+        $before = wp_scripts()->get_data( 'meteoprog-loader', 'before' );
+        $data   = is_array( $before ) ? implode( "\n", $before ) : '';
 
         $this->assertNotEmpty(
             $data,
-            'Localized data for meteoprog-loader should not be empty.'
+            'Inline config for meteoprog-loader should not be empty.'
         );
+        $this->assertStringContainsString( 'window.MeteoprogLoaderConfig = {', $data );
 
-        // Escape expected URL the same way wp_localize_script does (via json_encode).
+        // Escape expected URL the same way wp_json_encode does.
         $expected_json = json_encode([
             'url'     => 'https://example.com/custom-loader.js',
             'version' => '9.9.9',
@@ -411,17 +417,241 @@ class FrontendTest extends WP_Compat_TestCase {
      * Ensure enqueue_loader() is idempotent and does not enqueue twice.
      */
     public function test_enqueue_loader_idempotent() {
+        $GLOBALS['wp_scripts'] = null;
+        wp_scripts();
+
         $this->frontend->enqueue_loader();
-        $data_first = wp_scripts()->get_data( 'meteoprog-loader', 'data' );
+        $data_first = wp_scripts()->get_data( 'meteoprog-loader', 'before' );
 
         // Call again — should not change data or register twice
         $this->frontend->enqueue_loader();
-        $data_second = wp_scripts()->get_data( 'meteoprog-loader', 'data' );
+        $data_second = wp_scripts()->get_data( 'meteoprog-loader', 'before' );
+
+        // Even if the script was dequeued in between, the config is attached only once.
+        wp_dequeue_script( 'meteoprog-loader' );
+        $this->frontend->enqueue_loader();
+        $data_third = wp_scripts()->get_data( 'meteoprog-loader', 'before' );
+
+        // WP < 5.x may keep a leading `false` in the 'before' array, so count config entries.
+        $configs = array_filter(
+            (array) $data_third,
+            function ( $code ) {
+                return is_string( $code ) && false !== strpos( $code, 'window.MeteoprogLoaderConfig' );
+            }
+        );
+        $this->assertCount( 1, $configs, 'Loader config must be attached only once.' );
 
         $this->assertSame(
             $data_first,
             $data_second,
             'enqueue_loader() should be idempotent and not duplicate localization or enqueue.'
         );
+    }
+
+    // -------------------------------------------------------------------------
+    // Data layer: classic themes render content after wp_head (since 1.0.5)
+    // -------------------------------------------------------------------------
+
+    /**
+     * The data layer must also be hooked to wp_footer, before footer scripts
+     * (wp_print_footer_scripts runs at priority 20) load the loader.
+     */
+    public function test_print_data_layer_hooked_to_head_and_footer() {
+        $this->assertNotFalse( has_action( 'wp_head', array( $this->frontend, 'print_data_layer' ) ) );
+
+        $footer_priority = has_action( 'wp_footer', array( $this->frontend, 'print_data_layer' ) );
+        $this->assertNotFalse( $footer_priority );
+        $this->assertLessThan( 20, $footer_priority );
+    }
+
+    /**
+     * Classic theme order: wp_head runs before the content is rendered, so the
+     * IDs must be printed later, in the footer.
+     */
+    public function test_data_layer_printed_in_footer_when_rendered_after_head() {
+        // wp_head: nothing rendered yet.
+        ob_start();
+        $this->frontend->print_data_layer();
+        $head = ob_get_clean();
+        $this->assertSame( '', $head );
+
+        // Content rendered after wp_head.
+        $this->frontend->build_html( 'late-id' );
+
+        // wp_footer.
+        ob_start();
+        $this->frontend->print_data_layer();
+        $footer = ob_get_clean();
+
+        $this->assertStringContainsString( 'id="meteoprog-data-layer"', $footer );
+        $this->assertStringContainsString( 'add("late-id");', $footer );
+    }
+
+    /**
+     * Each ID is printed only once per page; the footer block prints only IDs
+     * rendered after the head block and gets its own unique element ID.
+     */
+    public function test_data_layer_prints_each_id_once() {
+        $this->frontend->build_html( 'aaa' );
+
+        ob_start();
+        $this->frontend->print_data_layer();
+        $head = ob_get_clean();
+
+        // Same ID rendered again, plus a new one.
+        $this->frontend->build_html( 'aaa' );
+        $this->frontend->build_html( 'bbb' );
+
+        ob_start();
+        $this->frontend->print_data_layer();
+        $footer = ob_get_clean();
+
+        ob_start();
+        $this->frontend->print_data_layer();
+        $third = ob_get_clean();
+
+        $this->assertStringContainsString( 'id="meteoprog-data-layer"', $head );
+        $this->assertStringContainsString( '"aaa"', $head );
+        $this->assertStringNotContainsString( '"bbb"', $head );
+
+        $this->assertStringContainsString( 'id="meteoprog-data-layer-2"', $footer );
+        $this->assertStringContainsString( '"bbb"', $footer );
+        $this->assertStringNotContainsString( '"aaa"', $footer );
+
+        $this->assertSame( '', $third );
+    }
+
+    /**
+     * End to end on wp_footer: a shortcode rendered after wp_head ends up in the
+     * data layer, which is printed before the loader script tag.
+     */
+    public function test_footer_data_layer_printed_before_loader_script() {
+        $GLOBALS['wp_scripts'] = null;
+        wp_scripts();
+
+        $this->frontend->shortcode( array( 'id' => 'footer-id' ) );
+
+        // Keep only the callbacks under test on wp_footer (core and theme callbacks
+        // may emit deprecation notices); hooks are restored after each test.
+        $layer_priority   = has_action( 'wp_footer', array( $this->frontend, 'print_data_layer' ) );
+        $scripts_priority = has_action( 'wp_footer', 'wp_print_footer_scripts' );
+        $this->assertNotFalse( $layer_priority );
+        $this->assertNotFalse( $scripts_priority );
+        remove_all_actions( 'wp_footer' );
+        add_action( 'wp_footer', array( $this->frontend, 'print_data_layer' ), $layer_priority );
+        add_action( 'wp_footer', 'wp_print_footer_scripts', $scripts_priority );
+
+        ob_start();
+        do_action( 'wp_footer' );
+        $footer = ob_get_clean();
+
+        $GLOBALS['wp_scripts'] = null;
+
+        $layer_pos  = strpos( $footer, 'add("footer-id");' );
+        $loader_pos = strpos( $footer, 'loader-fallback.js' );
+
+        $this->assertNotFalse( $layer_pos, 'Data layer with footer-id not printed on wp_footer.' );
+        $this->assertNotFalse( $loader_pos, 'Loader script not printed on wp_footer.' );
+        $this->assertLessThan( $loader_pos, $layer_pos, 'Data layer must be printed before the loader script.' );
+    }
+
+    /**
+     * The inline data layer must not add an ID twice: loader-fallback.js may have
+     * already added it from the DOM if an optimizer runs inline scripts late.
+     */
+    public function test_data_layer_push_is_idempotent() {
+        $this->frontend->build_html( 'dup-id' );
+
+        ob_start();
+        $this->frontend->print_data_layer();
+        $output = ob_get_clean();
+
+        $this->assertStringContainsString( 'layer[i].id === id', $output );
+        $this->assertStringContainsString( 'add("dup-id");', $output );
+        $this->assertStringContainsString( '(window.meteoprogDataLayer = window.meteoprogDataLayer || [])', $output );
+    }
+
+    /**
+     * loader-fallback.js must add informer containers found in the DOM to the data
+     * layer (after DOMContentLoaded) before injecting the CDN loader, using the same
+     * container ID prefix as build_html().
+     */
+    public function test_loader_fallback_syncs_data_layer_from_dom() {
+        $js = file_get_contents( dirname( __DIR__ ) . '/assets/js/loader-fallback.js' );
+
+        $html = $this->frontend->build_html( 'prefix-check' );
+        $this->assertStringContainsString( 'id="meteoprogData_prefix-check"', $html );
+
+        $this->assertStringContainsString( "var CONTAINER_PREFIX = 'meteoprogData_';", $js );
+        $this->assertStringContainsString( 'querySelectorAll( \'div[id^="\' + CONTAINER_PREFIX', $js );
+        $this->assertStringContainsString( 'DOMContentLoaded', $js );
+        $this->assertLessThan(
+            strpos( $js, "document.createElement( 'script' )" ),
+            strpos( $js, 'syncDataLayer();' ),
+            'Data layer must be synced before the CDN loader is injected.'
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Informer ID validation and body preconnect (since 1.0.5)
+    // -------------------------------------------------------------------------
+
+    /**
+     * build_html() accepts only informer-ID-shaped values.
+     */
+    public function test_build_html_rejects_invalid_ids() {
+        $invalid = array( '', '   ', '../x', 'a b', 'a/b', 'a?b', '<b>1</b>', '"x"', str_repeat( 'a', 65 ), array( 'x' ), null );
+
+        foreach ( $invalid as $id ) {
+            $this->assertSame( '', $this->frontend->build_html( $id ), 'Invalid ID accepted: ' . var_export( $id, true ) );
+        }
+
+        $this->assertStringContainsString(
+            'id="meteoprogData_50874052-0750-4e57-8424-d67d170492f3"',
+            $this->frontend->build_html( ' 50874052-0750-4e57-8424-d67d170492f3 ' )
+        );
+        $this->assertStringContainsString( 'id="meteoprogData_123"', $this->frontend->build_html( 123 ) );
+    }
+
+    /**
+     * PHP and JS must use the same informer ID pattern.
+     */
+    public function test_id_pattern_matches_loader_fallback() {
+        $js = file_get_contents( dirname( __DIR__ ) . '/assets/js/loader-fallback.js' );
+
+        $this->assertStringContainsString(
+            'var VALID_ID = ' . Meteoprog_Informers_Frontend::ID_PATTERN . ';',
+            $js
+        );
+    }
+
+    /**
+     * Classic themes: the first informer rendered after wp_head outputs a
+     * preconnect hint itself, only once per page.
+     */
+    public function test_body_preconnect_after_wp_head() {
+        $GLOBALS['wp_actions']['wp_head'] = 1;
+
+        $first  = $this->frontend->build_html( 'first' );
+        $second = $this->frontend->build_html( 'second' );
+
+        $this->assertStringContainsString( '<link rel="preconnect" href="https://cdn.meteoprog.net" />', $first );
+        $this->assertStringNotContainsString( 'preconnect', $second );
+    }
+
+    /**
+     * No body preconnect before wp_head (block themes use the head hint) or if
+     * the head hint has already been added.
+     */
+    public function test_no_body_preconnect_when_head_handles_it() {
+        unset( $GLOBALS['wp_actions']['wp_head'] );
+        $this->assertStringNotContainsString( 'preconnect', $this->frontend->build_html( 'before-head' ) );
+
+        // wp_head: resource hints run with a queued informer.
+        $urls = $this->frontend->add_resource_hints( array(), 'preconnect' );
+        $this->assertContains( 'https://cdn.meteoprog.net', $urls );
+
+        $GLOBALS['wp_actions']['wp_head'] = 1;
+        $this->assertStringNotContainsString( 'preconnect', $this->frontend->build_html( 'after-head' ) );
     }
 }
