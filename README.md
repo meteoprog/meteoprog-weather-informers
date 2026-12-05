@@ -221,22 +221,21 @@ Example:
 ```
 
 ### 3. ⚙️ Check caching or optimization plugins
-Some optimization tools (like **WP Rocket**, **Autoptimize**, or **LiteSpeed Cache**)  
-may remove inline scripts from `<head>`. You must **exclude the script** with the ID `meteoprog-data-layer`.
+The plugin works with optimization tools such as **WP Rocket**, **Autoptimize** or **LiteSpeed Cache** without extra configuration.  
+Its small local script `assets/js/loader-fallback.js` finds every informer container on the page (`div#meteoprogData_{id}`)
+and loads the Meteoprog CDN loader itself, so widgets appear even if inline scripts are deferred, moved or combined.
 
-Example of the required data layer:
-```html
-<!-- Meteoprog Weather Widget: Data Layer -->
-<script id="meteoprog-data-layer">
-window.meteoprogDataLayer = window.meteoprogDataLayer || [];
-window.meteoprogDataLayer.push({ id: "***" });
-</script>
-```
-
-Exclude selector:  
-```
-#meteoprog-data-layer
-```
+- **"Delay JavaScript" modes** (WP Rocket, LiteSpeed Cache and others): the widget appears only after the first user interaction
+  (scroll, click, key press). This is expected. To show it immediately, exclude the scripts below from delaying.
+- **The widget never appears**: make sure the optimizer does not remove or break the plugin's scripts.
+  Exclude them from delaying/combining/minifying:
+  ```
+  meteoprog-weather-informers/assets/js/loader-fallback.js
+  cdn.meteoprog.net
+  ```
+  or, if your tool excludes by inline script ID, all scripts whose ID starts with `meteoprog-`
+  (`meteoprog-data-layer`, `meteoprog-loader-js`, `meteoprog-loader-js-before`).
+- **Page cache**: after adding an informer or changing its settings, clear the page cache so visitors get the updated page.
 
 ### 4. 🧩 Check browser console
 If you see errors related to `cdn.meteoprog.net`, the widget may be blocked by an ad blocker or script filter.
