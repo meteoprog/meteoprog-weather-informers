@@ -47,6 +47,10 @@ When loading that file, the third-party service may receive visitor IP addresses
 These cookies are managed by Meteoprog and are subject to their privacy policy.',
 		'meteoprog-weather-informers'
 	) . '</p>';
+	$content .= '<p>' . __(
+		'The widget styles use a web font served by Google Fonts (<code>https://fonts.gstatic.com</code>). When a page with a widget is displayed, the visitor\'s browser downloads the font from Google, which receives the visitor IP address. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.',
+		'meteoprog-weather-informers'
+	) . '</p>';
 
 	$content .= '<h4>' . __( 'Legal Information', 'meteoprog-weather-informers' ) . '</h4>';
 	$content .= '<ul>';

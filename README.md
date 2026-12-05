@@ -2,8 +2,8 @@
 
 [![CI/CD](https://github.com/meteoprog/meteoprog-weather-informers/actions/workflows/ci.yml/badge.svg)](https://github.com/meteoprog/meteoprog-weather-informers/actions)
 [![License: GPL v2 or later](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
-[![PHP](https://img.shields.io/badge/PHP-5.6%20--%208.4-777bb3.svg?logo=php)](https://www.php.net/)
-[![WordPress](https://img.shields.io/badge/WordPress-4.9%20--%207.0-blue.svg?logo=wordpress)](https://wordpress.org/)
+[![PHP](https://img.shields.io/badge/PHP-5.6%20--%208.6-777bb3.svg?logo=php)](https://www.php.net/)
+[![WordPress](https://img.shields.io/badge/WordPress-4.9%20--%207.2-blue.svg?logo=wordpress)](https://wordpress.org/)
 [![Dockerized](https://img.shields.io/badge/Docker-ready-blue.svg?logo=docker)](https://hub.docker.com/)
 [![Release](https://img.shields.io/github/v/release/meteoprog/meteoprog-weather-informers)](https://github.com/meteoprog/meteoprog-weather-informers/releases)
 [![Last commit](https://img.shields.io/github/last-commit/meteoprog/meteoprog-weather-informers.svg)](https://github.com/meteoprog/meteoprog-weather-informers/commits/main)
@@ -22,8 +22,8 @@ Experience the **Meteoprog Weather Widget** instantly in your browser — no set
 
 ## 🧩 Plugin Overview
 
-* **WordPress versions:** 4.9 → 7.0
-* **PHP versions:** 5.6 → 8.4
+* **WordPress versions:** 4.9 → 7.2
+* **PHP versions:** 5.6 → 8.6
 * **Integrations:** Gutenberg, Elementor, Shortcodes Ultimate, WP-CLI, REST API
 * **Compatibility:** Works on classic and block widgets, async frontend loader, optimized for Core Web Vitals.
 * **API Requirement:** Requires a **free informer API key** from [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=github&utm_medium=readme).
@@ -40,7 +40,7 @@ Widgets will not display without a valid key linked to your website domain.
 ├── includes/              # Core classes and integrations
 ├── views/                 # Admin UI templates and partials
 ├── tests/                 # PHPUnit test suite (WP_Compat_TestCase)
-├── docker/                # Dockerfiles for PHP 5.6–8.4
+├── docker/                # Dockerfiles for PHP 5.6–8.6
 ├── Makefile               # Test, lint, build, and dist automation
 ├── languages/             # POT template for GlotPress
 ├── readme.txt             # WordPress.org readme
@@ -58,9 +58,11 @@ All PHP × WordPress combinations are tested using Docker via the Makefile. The 
 | --- | ---------------------------------------- |
 | 5.6 | 4.9                                      |
 | 7.4 | 5.8 – 5.9                                |
-| 8.1 | 6.2 – 7.0                                |
-| 8.3 | 6.2 – 7.0 / latest / nightly (daily scheduled) |
-| 8.4 | 6.8.3 – 7.0 / latest / nightly           |
+| 8.1 | 6.2 – 7.2                                |
+| 8.3 | 6.2 – 7.2 / latest / nightly (daily scheduled) |
+| 8.4 | 6.8.5 – 7.2 / latest / nightly           |
+| 8.5 | 7.1 – 7.2 / latest / nightly             |
+| 8.6 | 7.2 / nightly                            |
 
 Each suite spins up a temporary WordPress install inside Docker, installs PHPUnit + Yoast Polyfills, runs tests, and tears down the DB automatically.
 
@@ -70,9 +72,9 @@ Each suite spins up a temporary WordPress install inside Docker, installs PHPUni
 
 You can run individual test suites or the full test matrix locally using Docker and Makefile targets.
 
-**Run a specific test (PHP 8.3 + WordPress 7.0):**
+**Run a specific test (PHP 8.3 + WordPress 7.2):**
 ```bash
-make test-php83-wp70
+make test-php83-wp72
 ```
 
 **Run all test suites sequentially (verbose output):**
@@ -88,9 +90,11 @@ make testall
 |--------------|--------------------|
 | **5.6** | `wp49` |
 | **7.4** | `wp58`, `wp59` |
-| **8.1** | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `latest` |
-| **8.3** | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `latest`, `nightly` |
-| **8.4** | `wp685`, `wp694`, `wp70`, `latest`, `nightly` |
+| **8.1** | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest` |
+| **8.3** | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest`, `nightly` |
+| **8.4** | `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest`, `nightly` |
+| **8.5** | `wp71`, `wp72`, `latest`, `nightly` |
+| **8.6** | `wp72`, `nightly` |
 
 Each test target automatically starts a dedicated MariaDB container, runs PHPUnit, and then stops the database container.  
 
@@ -116,7 +120,7 @@ make test-php81-wp70
 ---
 
 📘 **Note:**  
-For CI, tests are executed in parallel across the full matrix (PHP 5.6 → 8.4, WordPress 4.9 → 7.0), but local runs use sequential mode (`make testall`) for clarity.
+For CI, tests are executed in parallel across the full matrix (PHP 5.6 → 8.6, WordPress 4.9 → 7.2), but local runs use sequential mode (`make testall`) for clarity.
 
 ---
 
@@ -141,8 +145,8 @@ This command runs `wp plugin-check` inside Docker and verifies:
 
 * **🧩 Plugin Check:** runs automatically in CI (`make test-plugin-check`) to verify plugin headers, i18n, sanitization, and GPL compliance.
 * **🧹 Static Analysis:** enforces WordPress Coding Standards (WPCS), detects deprecated APIs, and ensures proper escaping/sanitization.
-* **🌙 Nightly & Latest Tests:** cover PHP 8.3 (latest + nightly) and 8.4 (nightly) to ensure forward compatibility with upcoming WordPress releases and daily stability checks.
-* **📅 Daily Schedule:** all nightly and latest builds (PHP 8.3/8.4) also run automatically every day at 03:00 UTC to validate the latest published release.
+* **🌙 Nightly & Latest Tests:** cover PHP 8.3 (latest + nightly) 8.4 (nightly) and 8.6 (nightly) to ensure forward compatibility with upcoming WordPress releases and daily stability checks.
+* **📅 Daily Schedule:** all nightly and latest builds (PHP 8.3/8.4/8.6) also run automatically every day at 03:00 UTC to validate the latest published release.
 
 ---
 
