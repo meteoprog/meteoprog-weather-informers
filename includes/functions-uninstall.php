@@ -83,15 +83,35 @@ function meteoprog_render_remove_data_page() {
  * @return void
  */
 function meteoprog_informers_on_uninstall() {
+	// Delete only transients related to informers cache.
+	meteoprog_delete_cache_transients();
+}
+
+/**
+ * Delete all informer cache transients (values and timeouts) from the options table.
+ *
+ * Cache keys contain an md5 hash of the API key, so they cannot be listed in advance
+ * and are removed by prefix. The prefix is escaped with $wpdb->esc_like(), so "_" is
+ * matched literally rather than as a LIKE wildcard.
+ *
+ * @since 1.0.5
+ *
+ * @return void
+ */
+function meteoprog_delete_cache_transients() {
 	global $wpdb;
 
-	// Delete only transients related to informers cache.
+	$value_prefix   = $wpdb->esc_like( '_transient_meteoprog_informers_cache_' ) . '%';
+	$timeout_prefix = $wpdb->esc_like( '_transient_timeout_meteoprog_informers_cache_' ) . '%';
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '_transient_meteoprog_informers_cache_%'" );
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '_transient_timeout_meteoprog_informers_cache_%'" );
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+			$value_prefix,
+			$timeout_prefix
+		)
+	);
 }
 
 /**
@@ -102,17 +122,10 @@ function meteoprog_informers_on_uninstall() {
  * @return void
  */
 function meteoprog_delete_all_plugin_data() {
-	global $wpdb;
-
 	// Delete plugin options.
 	delete_option( 'meteoprog_api_key' );
 	delete_option( 'meteoprog_default_informer_id' );
 
 	// Delete plugin transients.
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '_transient_meteoprog_informers_cache_%'" );
-
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '_transient_timeout_meteoprog_informers_cache_%'" );
+	meteoprog_delete_cache_transients();
 }
