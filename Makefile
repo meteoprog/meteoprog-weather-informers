@@ -209,9 +209,8 @@ php81-wp70: build-php81
 php81-wp71: build-php81
 	$(call RUN_TESTS,$(IMAGE_PHP81),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
-# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
 php81-wp72: build-php81
-	$(call RUN_TESTS,$(IMAGE_PHP81),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+	$(call RUN_TESTS,$(IMAGE_PHP81),7.2,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 php81-latest: build-php81
 	$(call RUN_TESTS,$(IMAGE_PHP81),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
@@ -240,9 +239,8 @@ php83-wp70: build-php83
 php83-wp71: build-php83
 	$(call RUN_TESTS,$(IMAGE_PHP83),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
-# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
 php83-wp72: build-php83
-	$(call RUN_TESTS,$(IMAGE_PHP83),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+	$(call RUN_TESTS,$(IMAGE_PHP83),7.2,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 php83-latest: build-php83
 	$(call RUN_TESTS,$(IMAGE_PHP83),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
@@ -266,9 +264,8 @@ php84-wp70: build-php84
 php84-wp71: build-php84
 	$(call RUN_TESTS,$(IMAGE_PHP84),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
-# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
 php84-wp72: build-php84
-	$(call RUN_TESTS,$(IMAGE_PHP84),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+	$(call RUN_TESTS,$(IMAGE_PHP84),7.2,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 php84-latest: build-php84
 	$(call RUN_TESTS,$(IMAGE_PHP84),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
@@ -283,9 +280,8 @@ php84-nightly: build-php84
 php85-wp71: build-php85
 	$(call RUN_TESTS,$(IMAGE_PHP85),7.1,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
-# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
 php85-wp72: build-php85
-	$(call RUN_TESTS,$(IMAGE_PHP85),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+	$(call RUN_TESTS,$(IMAGE_PHP85),7.2,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 php85-latest: build-php85
 	$(call RUN_TESTS,$(IMAGE_PHP85),latest,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
@@ -297,9 +293,8 @@ php85-nightly: build-php85
 # PHP 8.6 — Newest PHP support (WordPress 7.2+)
 # -------------------------------------
 
-# TODO: switch 7.2-RC4 -> 7.2 after the WordPress 7.2 release (2026-12-08).
 php86-wp72: build-php86
-	$(call RUN_TESTS,$(IMAGE_PHP86),7.2-RC4,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
+	$(call RUN_TESTS,$(IMAGE_PHP86),7.2,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
 
 php86-nightly: build-php86
 	$(call RUN_TESTS,$(IMAGE_PHP86),nightly,phpunit/phpunit:9.6.29 yoast/phpunit-polyfills:^4.0)
