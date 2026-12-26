@@ -164,7 +164,21 @@ define RUN_TESTS
 	    wp scaffold plugin-tests $(PLUGIN_NAME) \
 	      --path="$$WP_PATH" --dir="$$WP_PATH/wp-content/plugins/$(PLUGIN_NAME)" --force --allow-root; \
 	    echo "[Step 7] Install WordPress test suite"; \
-	    echo -e "y\n" | bash bin/install-wp-tests.sh $$DB_NAME $(DB_USER) $(DB_PASS) $$DB_HOST_REAL $${WP_VERSION}; \
+	    TESTS_LIB="$${WP_TESTS_DIR:-$${TMPDIR:-/tmp}/wordpress-tests-lib}"; \
+	    TESTS_CFG="$$TESTS_LIB/wp-tests-config.php"; \
+	    for ATTEMPT in 1 2 3; do \
+	      rm -rf "$$TESTS_LIB"; \
+	      if echo -e "y\n" | bash bin/install-wp-tests.sh $$DB_NAME $(DB_USER) $(DB_PASS) $$DB_HOST_REAL $${WP_VERSION} \
+	        && [ "$$(head -c 5 "$$TESTS_CFG" 2>/dev/null)" = "<?php" ] \
+	        && grep -q "$$DB_NAME" "$$TESTS_CFG" \
+	        && [ -f "$$TESTS_LIB/includes/bootstrap.php" ]; then \
+	        break; \
+	      fi; \
+	      echo "[Step 7] Test suite install failed or wp-tests-config.php is not PHP (attempt $$ATTEMPT of 3). The file starts with:"; \
+	      head -c 300 "$$TESTS_CFG" 2>/dev/null || true; echo; \
+	      if [ "$$ATTEMPT" = 3 ]; then echo "ERROR: could not install the WordPress test suite"; exit 1; fi; \
+	      sleep $$((ATTEMPT * 10)); \
+	    done; \
 	    echo "[Step 8] Run PHPUnit"; \
 	    phpunit --colors=always --bootstrap tests/bootstrap-extra.php --configuration phpunit.xml.dist; \
 	    echo "[Step 10] Done";'
