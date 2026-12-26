@@ -1,6 +1,6 @@
 === Weather Widget & Forecast by Meteoprog ===
 Contributors: meteoprog
-Tags: weather, weather widget, weather forecast, local weather, live weather
+Tags: weather, weather widget, weather forecast, forecast, weather block
 Requires at least: 4.9
 Tested up to: 7.2
 Requires PHP: 7.0
@@ -8,96 +8,95 @@ Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add live local weather widgets and forecasts to WordPress. Gutenberg, Elementor, shortcodes. Free, unlimited, no API limits.
+Add live local weather widgets and weather forecasts to WordPress. Gutenberg, Elementor, shortcodes. Free, unlimited, no API limits.
 
 == Description ==
 
-Meteoprog Weather Widgets lets you add live local weather widgets and weather forecasts to your WordPress site.
+**Meteoprog Weather Widget** adds live local weather and weather forecasts to your WordPress site. Show the weather for any city, or let the widget detect each visitor's location automatically.
 
 Widgets are free, unlimited, and easy to embed using Gutenberg, Elementor, shortcodes, or legacy widgets.
 
+👉 [Try the live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/meteoprog/meteoprog-weather-informers/refs/heads/main/.wordpress-org/blueprints/blueprint.json) in your browser, no installation needed.
+
+**Choose a weather widget for any place on your site:**
+
+* **Maximum** — a detailed weather forecast, for example for a separate weather page.
+* **Standard** — a weather block for posts, pages and sidebars.
+* **Simple** — a tiny widget for a navigation bar or sidebar.
+
 **Features:**
-* Easy setup with free informer API key.
-* Widgets are fully customizable via Meteoprog dashboard.
-* Supports Gutenberg block: **Meteoprog Weather Widget** (in the *Widgets* category).
-* ✅ Legacy Widget (WordPress 4.9–5.7) for classic widget screen.
-* Supports shortcodes:
-  - `[meteoprog_informer id="YOUR_INFORMER_ID"]`
-  - `[meteoprog_informer]` (uses default widget)
-* Supports placeholders in content:
-  - `{meteoprog_informer_YOUR_INFORMER_ID}`
-  - `{meteoprog_informer}` (uses default widget)
-* Default widget option: set once in admin, use everywhere.
-* Admin preview with "Copy" buttons.
+
+* Current weather, hourly and multi-day weather forecast.
+* Temperature in °C or °F, wind, humidity, precipitation, pressure, UV index.
+* Over 2,150,000 locations worldwide.
+* 35+ widget languages, with automatic detection of the visitor's language.
+* Your own style: size, colors, light or dark background, borders and shadows.
+* Default widget: set it once in the admin, use it everywhere.
+* Admin preview with "Copy" buttons for shortcodes and placeholders.
 * Responsive admin interface (mobile-friendly).
-* WP-CLI support for managing keys, defaults, and cache.
-* ✅ Legacy support: works on WordPress 4.9+ and PHP 5.6+ (also tested on PHP 8.3–8.6).
+* Loads asynchronously, and only on pages that contain a widget.
+* ✅ Legacy support: works on WordPress 4.9+ and PHP 5.6+ (tested up to PHP 8.6).
+
+You create and customize widgets in the free Meteoprog dashboard, where they are called **informers**. When you change a widget there, you do not need to edit your pages.
 
 **Integrations:**
-* ✅ **Gutenberg Block** — modern block with dynamic informer selector (REST API).
-* ✅ **Shortcodes Ultimate** — custom integration with dropdown and admin preview.
+
+* ✅ **Gutenberg Block** — select a widget from the list in the block editor.
 * ✅ **Elementor** — native widget in the Elementor editor.
-* ✅ **Legacy Widget** — for WP 4.9–5.7 classic widget screens.
-* ✅ **Shortcodes & Placeholders** — for flexible embedding in content and templates.
+* ✅ **Shortcodes Ultimate** — custom integration with dropdown and admin preview.
+* ✅ **Shortcodes & Placeholders** — `[meteoprog_informer id="YOUR_INFORMER_ID"]` or `{meteoprog_informer_YOUR_INFORMER_ID}` for flexible embedding in content and templates.
+* ✅ **Legacy Widget** — for WordPress 4.9–5.7 classic widget screens.
 * ✅ **WP-CLI** — manage API keys, defaults, and cache from the command line.
-* ✅ **REST API** — exposes `/wp-json/meteoprog/v1/informers` (secured by `edit_posts`) for block integration.
+* ✅ **REST API** — `/wp-json/meteoprog/v1/informers` (secured by `edit_posts`) for block integration.
+
+**Development:**
+
+The source code is available on [GitHub](https://github.com/meteoprog/meteoprog-weather-informers). The plugin is tested automatically on WordPress 4.9–7.2 and PHP 5.6–8.6. Issues and pull requests are welcome.
 
 == Installation ==
 
-1. Upload plugin to `/wp-content/plugins/` or install via Plugins → Add New.
-2. Activate the plugin in the WordPress admin.
-3. Go to *Settings → Meteoprog Widgets*.
-4. Enter your **Informer API key** from [https://billing.meteoprog.com](https://billing.meteoprog.com/?utm_source=wp-plugin&utm_medium=readme&utm_campaign=meteoprog-weather-widgets).
-5. Refresh the informer list.
-6. Insert widgets with Gutenberg block, Elementor, Shortcodes Ultimate, Legacy Widget, shortcodes, or placeholders.
+1. Install the plugin via *Plugins → Add New* or upload it to `/wp-content/plugins/`, then activate it.
+2. Get your free **Informer API key** at [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=wp-plugin&utm_medium=readme&utm_campaign=meteoprog-weather-widgets).
+3. Create a widget (informer) there. Its domain must exactly match the domain of your site, otherwise the widget is not displayed.
+4. In WordPress, open *Settings → Meteoprog Widgets* and save the API key. Click *Refresh list* if you do not see your widget.
+5. Insert the widget with the Gutenberg block, Elementor, Shortcodes Ultimate, Legacy Widget, a shortcode, or a placeholder.
 
 == Frequently Asked Questions ==
 
 = Do I need an API key? =
-Yes. This plugin uses a **separate Informer API key** for widgets.
+Yes. The plugin uses an **Informer API key**. It is **always free** and has **no usage limits**.
 
-It is **NOT the same** as the Meteoprog Weather API key.
-
-Informer API keys are **always free** and have **no usage limits**.
-
-You can create your free informer key here:
+You can create it here:
 [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=wp-plugin&utm_medium=readme&utm_campaign=meteoprog-weather-widgets)
 
-= Where do I get the API key? =
-You can generate a **widget (informer) API key** at [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=wp-plugin&utm_medium=readme&utm_campaign=meteoprog-weather-widgets).
-
 = Is this the same key as the Meteoprog Weather API? =
-**No.**  
-Informer API keys are **different**.  
-The Meteoprog Weather API requires a separate subscription.  
-Informer API keys are **free, unlimited, and without limits.**
+**No.** The Meteoprog Weather API uses a different key and requires a separate subscription. You do not need it for this plugin.
+
+= How do I change the city, language or design of a widget? =
+Edit the widget in the [Meteoprog dashboard](https://billing.meteoprog.com/informer?utm_source=wp-plugin&utm_medium=readme&utm_campaign=meteoprog-weather-widgets). You do not need to change anything on your pages.
+
+= The widget does not appear on my site. What should I do? =
+Check the most common causes:
+
+* **Domain.** The widget must be created for exactly the same domain as your site. It does not work on another domain, for example on a local or staging copy.
+* **API key and ID.** Your widget must be in the list in *Settings → Meteoprog Widgets*, and the ID on the page must be the same.
+* **Cache.** Clear the page cache after you add a widget.
+* **"Delay JavaScript" in optimization plugins.** The widget appears only after the first scroll, click or key press. To show it immediately, exclude `loader-fallback.js` and `cdn.meteoprog.net` from the delay.
+* **Ad blockers.** They may block `cdn.meteoprog.net`.
+
+See also the [extended troubleshooting guide on GitHub](https://github.com/meteoprog/meteoprog-weather-informers?tab=readme-ov-file#-the-widget-does-not-appear-on-my-site-what-should-i-do).
 
 = What shortcodes are available? =
-You can use the following shortcodes:
+* `[meteoprog_informer id="YOUR_INFORMER_ID"]` — a specific widget.
+* `[meteoprog_informer]` — the **default widget** from the plugin settings.
 
-* `[meteoprog_informer id="YOUR_INFORMER_ID"]`  
-  → Embed a specific informer by its ID.
+You can also use placeholders directly in post and page content:
 
-* `[meteoprog_informer]`  
-  → Embed the **default informer** (set in plugin settings).
-
-You can also use placeholders directly in post/page content:
-
-* `{meteoprog_informer_YOUR_INFORMER_ID}`  
-  → Replaced with the widget matching the ID.
-
-* `{meteoprog_informer}`  
-  → Replaced with the **default informer**.
-
-= Does it support the old "Legacy Widgets" system? =
-Yes. For older WordPress versions (4.9–5.7) the plugin registers a **Legacy Widget** that you can add via *Appearance → Widgets*.  
-On modern WordPress (5.8+) we recommend using the **Gutenberg block (Meteoprog Weather Widget)**, but the Legacy Widget remains for maximum backward compatibility.
-
-= What PHP versions are supported? =
-The plugin works with PHP versions from 5.6 up to 8.3 inclusive.
+* `{meteoprog_informer_YOUR_INFORMER_ID}` — a specific widget.
+* `{meteoprog_informer}` — the **default widget**.
 
 = Can I use multiple widgets? =
-Yes. Create multiple informers at [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=wp-plugin&utm_medium=readme&utm_campaign=meteoprog-weather-widgets), then insert them with their IDs.
+Yes. Create several informers and insert them with their IDs. To show the same weather twice on one page, create a second informer: each ID is displayed only once per page.
 
 = What if I want one default widget everywhere? =
 You can set a "Default Widget" in plugin settings. Then just use `[meteoprog_informer]` or `{meteoprog_informer}` without ID.
@@ -106,16 +105,18 @@ You can set a "Default Widget" in plugin settings. Then just use `[meteoprog_inf
 Yes. Use the block **Meteoprog Weather Widget** from the *Widgets* category.
 
 = Does it support Elementor? =
-Yes. The plugin includes a **native Elementor widget** that you can insert from the Elementor panel.
+Yes. Use the native **Meteoprog Weather Widget** from the *Meteoprog Widgets* group in the Elementor panel.
 
 = Does it support Shortcodes Ultimate? =
-Yes. The plugin integrates with **Shortcodes Ultimate**, adding a custom *Meteoprog Weather* shortcode with a dropdown and live preview.
+Yes. The plugin adds a *Meteoprog Weather* shortcode with a dropdown and live preview.
 
-= The widget does not appear on my site. What should I do? =
-For the most up-to-date troubleshooting guide (with screenshots, code examples, and plugin-specific tips),  
-please refer to the extended documentation on GitHub:
+= Does it support the old "Legacy Widgets" system? =
+Yes. On WordPress 4.9–5.7 add the widget via *Appearance → Widgets*. On WordPress 5.8+ we recommend the Gutenberg block.
 
-👉 [https://github.com/meteoprog/meteoprog-weather-informers?tab=readme-ov-file#-the-widget-does-not-appear-on-my-site-what-should-i-do](https://github.com/meteoprog/meteoprog-weather-informers?tab=readme-ov-file#-the-widget-does-not-appear-on-my-site-what-should-i-do)
+= What PHP versions are supported? =
+The plugin works with PHP versions from 5.6 up to 8.6 inclusive.
+
+PHP 7.0 or newer is recommended. On PHP 5.6 the plugin can be used with old WordPress versions (4.9–5.1): WordPress 5.2 and newer checks the "Requires PHP" value and does not activate the plugin on PHP older than 7.0.
 
 = Does it support WP-CLI? =
 Yes. Example commands:
@@ -147,18 +148,6 @@ Allow the Meteoprog CDN and the web font it uses:
 The plugin prints a small inline script with the informer IDs. If your policy blocks inline scripts, the widgets still load: the plugin also finds them on the page.  
 To serve the loader from your own domain or proxy, use the `meteoprog_loader_url` filter.
 
-
-= Development & Testing =
-
-The source code is available on [GitHub](https://github.com/meteoprog/meteoprog-weather-informers).
-
-This plugin is developed in the open and tested automatically via **GitHub Actions CI**.  
-The continuous integration pipeline runs automated builds across multiple WordPress (4.9–7.2) and PHP (5.6–8.6) versions, ensuring full backward compatibility and stable operation on both legacy and modern environments.
-
-We welcome issues and pull requests on GitHub.
-
-
-
 == Privacy ==
 This plugin itself does not collect or store any personal data. However, when the widget is displayed on the frontend, visitors’ browsers load the widget script from the Meteoprog CDN, which receives standard request information (IP address, User-Agent, Referrer).
 
@@ -170,7 +159,6 @@ This plugin adds a suggested section to WordPress's default Privacy Policy page,
 * [Meteoprog Homepage](https://www.meteoprog.com) — main weather portal
 * [Meteoprog Informer Dashboard](https://billing.meteoprog.com/informer) — create and manage your free informers
 * [GitHub repository](https://github.com/meteoprog/meteoprog-weather-informers)
-
 
 == External Services ==
 
@@ -188,13 +176,15 @@ The first two services are provided by Meteoprog and are subject to its terms an
 * Privacy Policy: https://billing.meteoprog.com/p/privacy_policy
 
 No personal data is collected or stored by the plugin itself.
-   
 
 == Screenshots ==
 
-1. Main settings screen: add your API key, create and preview weather informers.
-2. Plugin interface in WordPress admin with shortcode and placeholder examples.
-
+1. Live weather widgets in a post on the front end: Simple, Standard and Maximum templates, on desktop and mobile.
+2. Step 1: design widgets for your site's domain in the free builder at billing.meteoprog.com: location, language, data, units, colors, size.
+3. Step 2: Settings → Meteoprog Widgets. Save the free API key, choose a default widget, copy a shortcode or placeholder, preview a widget.
+4. Step 3: the Meteoprog Weather Widget block and its widget selector. The editor shows an info card; the live widget is rendered on the front end.
+5. Elementor widget with its settings panel. Also available: shortcode, Shortcodes Ultimate shortcode, placeholder in post content, legacy widget.
+6. For developers: WP-CLI commands for the API key, default widget and cache, the `meteoprog_informer()` template tag, and the read-only REST list.
 
 == Changelog ==
 
@@ -203,8 +193,7 @@ No personal data is collected or stored by the plugin itself.
 * 🛡 More robust with optimization and caching plugins that delay, reorder or block inline scripts.
 * ⚡ Faster first widget display in classic themes (preconnect to the CDN).
 * 📝 External Services and privacy text now mention Google Fonts used by the widget styles; new FAQ about Content Security Policy.
-* 🆕 Confirmed full compatibility with WordPress 7.1 and 7.2.
-* 🛠 Updated "Tested up to" to 7.2.
+* 🆕 Confirmed full compatibility with WordPress 7.1 and 7.2 ("Tested up to" 7.2).
 * ✅ Tested on PHP 8.5 and 8.6.
 * 🔒 Data cleanup now uses prepared SQL queries; only the plugin's own cache entries are removed.
 * 📝 Added Terms of Use and Privacy Policy links to the External Services section.
@@ -262,5 +251,4 @@ Compatibility update for WordPress 6.9. No functional changes required.
 
 = 1.0 =
 First stable release.
-
 
