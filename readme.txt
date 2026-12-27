@@ -240,9 +240,9 @@ Yes. Example commands:
 Allow the Meteoprog CDN and the web font that the widget uses:
 
 * `script-src` and `connect-src`: `https://cdn.meteoprog.net`
-* `img-src`: `https://cdn.meteoprog.net`
+* `img-src`: `https://cdn.meteoprog.net data:`
 * `style-src`: `'unsafe-inline'` (the widget styles are injected inline)
-* `font-src`: `https://fonts.gstatic.com`
+* `font-src`: `https://cdn.meteoprog.net https://fonts.gstatic.com`
 
 The plugin prints small inline scripts: one with the loader address and one or two with the widget IDs. If your policy blocks inline scripts, the widgets still load: the plugin also finds them on the page.
 
