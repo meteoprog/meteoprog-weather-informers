@@ -65,25 +65,35 @@ jobs:
 
           cd svn-assets
 
-          # 🧹 Remove obsolete files that are not present in .wordpress-org
-          echo "::notice::Removing obsolete files..."
-          find . -type f ! -path "./.svn/*" | while read -r file; do
-            rel="${file#./}"
-            if [ ! -f "../.wordpress-org/$rel" ]; then
-              echo "::notice::Removing $rel"
-              svn rm --force "$rel" > /dev/null 2>&1 || true
-            fi
-          done
-
-          # ➕ Add new and modified files
+          # ➕ Add new files
           svn add --force --quiet . > /dev/null 2>&1 || true
+
+          # 🧹 Remove files that are no longer in .wordpress-org
+          # (rsync --delete has already removed them from the working copy, so SVN reports them as missing: "!")
+          echo "::notice::Removing obsolete files..."
+          svn status | { grep '^!' || true; } | sed 's/^! *//' | while IFS= read -r rel; do
+            echo "::notice::Removing $rel"
+            svn rm --quiet "$rel@" > /dev/null 2>&1 || true
+          done
+          if svn status | grep -q '^!'; then
+            echo "::error::Some obsolete files could not be removed from SVN."
+            svn status | grep '^!'
+            exit 1
+          fi
+
+          # 🏷️ Set MIME types, otherwise wordpress.org serves new images as downloads
+          find . -maxdepth 1 -type f -iname '*.png' -exec svn propset --quiet svn:mime-type image/png {} +
+          find . -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) -exec svn propset --quiet svn:mime-type image/jpeg {} +
+          find . -maxdepth 1 -type f -iname '*.gif' -exec svn propset --quiet svn:mime-type image/gif {} +
+          find . -maxdepth 1 -type f -iname '*.svg' -exec svn propset --quiet svn:mime-type image/svg+xml {} +
 
           echo "::group::🔍 SVN status (before commit)"
           svn status
           echo "::endgroup::"
 
           # 💾 Commit if there are any changes
-          if svn status | grep -q "^[AMR]"; then
+          # (added, modified, deleted, replaced, or a changed property)
+          if svn status | grep -Eq "^([AMDR]| M)"; then
             echo "::notice::Detected changes, committing to WordPress.org assets directory..."
             svn commit -m "update plugin assets" \
               --username "${{ secrets.SVN_USERNAME }}" \
