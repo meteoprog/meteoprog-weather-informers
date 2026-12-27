@@ -1,260 +1,321 @@
-# Meteoprog Weather Widget
+# Meteoprog Weather Widget for WordPress
 
-[![CI/CD](https://github.com/meteoprog/meteoprog-weather-informers/actions/workflows/ci.yml/badge.svg)](https://github.com/meteoprog/meteoprog-weather-informers/actions)
-[![License: GPL v2 or later](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
-[![PHP](https://img.shields.io/badge/PHP-5.6%20--%208.6-777bb3.svg?logo=php)](https://www.php.net/)
-[![WordPress](https://img.shields.io/badge/WordPress-4.9%20--%207.2-blue.svg?logo=wordpress)](https://wordpress.org/)
-[![Dockerized](https://img.shields.io/badge/Docker-ready-blue.svg?logo=docker)](https://hub.docker.com/)
-[![Release](https://img.shields.io/github/v/release/meteoprog/meteoprog-weather-informers)](https://github.com/meteoprog/meteoprog-weather-informers/releases)
-[![Last commit](https://img.shields.io/github/last-commit/meteoprog/meteoprog-weather-informers.svg)](https://github.com/meteoprog/meteoprog-weather-informers/commits/main)
+[![Meteoprog Weather Widget: build your own weather widget for WordPress](.wordpress-org/banner-1544x500.png)](https://wordpress.org/plugins/meteoprog-weather-informers/)
 
-This repository contains the **Meteoprog Weather Widget** WordPress plugin. It provides modern and legacy weather widgets (informers) from [Meteoprog](https://www.meteoprog.com), fully compatible with Gutenberg, Elementor, Shortcodes Ultimate, REST API, and WP-CLI.
+[![WordPress.org version](https://img.shields.io/wordpress/plugin/v/meteoprog-weather-informers?label=WordPress.org)](https://wordpress.org/plugins/meteoprog-weather-informers/)
+[![Tested up to WordPress](https://img.shields.io/wordpress/plugin/tested/meteoprog-weather-informers?label=WordPress)](https://wordpress.org/plugins/meteoprog-weather-informers/)
+[![PHP 5.6 to 8.6](https://img.shields.io/badge/PHP-5.6%20--%208.6-777bb3.svg?logo=php)](#requirements)
+[![CI/CD](https://github.com/meteoprog/meteoprog-weather-informers/actions/workflows/ci.yml/badge.svg)](https://github.com/meteoprog/meteoprog-weather-informers/actions/workflows/ci.yml)
+[![License: GPL v2 or later](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](license.txt)
 
----
+**Meteoprog Weather Widget** is a free WordPress weather plugin. It adds live local weather and a weather forecast (hourly, and daily for up to 3 days) to a site with a Gutenberg block, an Elementor widget or a shortcode. It shows the weather for any of 2,150,000+ locations worldwide, or shows each visitor the weather where they are, with no location permission pop-up.
 
-## 🧪 Try it now — Live Demo
+It is the official weather plugin of [Meteoprog](https://www.meteoprog.com), a weather forecast service. The plugin, the Meteoprog account and the widgets are free, the widgets have no usage limits, and the weather data is included: no key from another weather provider is needed.
 
-Experience the **Meteoprog Weather Widget** instantly in your browser — no setup required!
+[![Install from WordPress.org](https://img.shields.io/badge/Install%20from%20WordPress.org-21759B?logo=wordpress&logoColor=white&style=for-the-badge)](https://wordpress.org/plugins/meteoprog-weather-informers/) [![Try the live demo](https://img.shields.io/badge/Try%20the%20live%20demo-3858E9?logo=wordpress&logoColor=white&style=for-the-badge)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/meteoprog/meteoprog-weather-informers/refs/heads/main/.wordpress-org/blueprints/blueprint.json)
 
-[![Try in WordPress Playground](https://img.shields.io/badge/Try%20in%20Playground-21759B?logo=wordpress&logoColor=white&style=for-the-badge)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/meteoprog/meteoprog-weather-informers/refs/heads/main/.wordpress-org/blueprints/blueprint.json)
+Or install it inside your WordPress admin: open *Plugins → Add Plugin*, search for "Meteoprog", click *Install Now* and then *Activate*. The demo opens in WordPress Playground, in your browser: nothing to install.
 
----
+**Site owners:** the [plugin page on WordPress.org](https://wordpress.org/plugins/meteoprog-weather-informers/) has the full description, the installation steps and the FAQ. The widget does not appear? Go to [troubleshooting](#-the-widget-does-not-appear-on-my-site-what-should-i-do). The rest of this page is for developers and contributors.
 
-## 🧩 Plugin Overview
+![Weather widgets in a post: Simple, Standard and Maximum templates, on desktop and mobile](.wordpress-org/screenshot-1.jpg)
 
-* **WordPress versions:** 4.9 → 7.2
-* **PHP versions:** 5.6 → 8.6
-* **Integrations:** Gutenberg, Elementor, Shortcodes Ultimate, WP-CLI, REST API
-* **Compatibility:** Works on classic and block widgets, async frontend loader, optimized for Core Web Vitals.
-* **API Requirement:** Requires a **free informer API key** from [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=github&utm_medium=readme).
+## Contents
 
-Widgets will not display without a valid key linked to your website domain.
+- [How it works](#how-it-works)
+- [Ways to add a widget](#ways-to-add-a-widget)
+- [For developers](#for-developers)
+- [Requirements](#requirements)
+- [Development](#development)
+- [Continuous integration and releases](#continuous-integration-and-releases)
+- [Translations](#translations)
+- [Troubleshooting](#-the-widget-does-not-appear-on-my-site-what-should-i-do)
+- [Privacy and external services](#privacy-and-external-services)
+- [Support](#support)
+- [License](#license)
 
----
+## How it works
 
-## ⚙️ Repository Structure
+1. **Design.** Create a widget in the free [Meteoprog widget builder](https://billing.meteoprog.com/informer?utm_source=github&utm_medium=readme&utm_campaign=meteoprog-weather-widgets): choose the city, language, data and colors. Enter your site address there: a widget works only on the site it was created for.
+2. **Connect.** Copy the API key for widgets (a code that connects the plugin to your account) from your Meteoprog account and paste it on the plugin settings page (*Settings → Meteoprog Widgets*). Your widgets appear in the list on that page.
+3. **Insert.** Add a widget to a post, page or sidebar with a block, Elementor or a shortcode.
+
+| 1. Design | 2. Connect | 3. Insert |
+|---|---|---|
+| ![Design a widget in the Meteoprog builder](.wordpress-org/screenshot-2.jpg) | ![The plugin settings page with the API key and the widget list](.wordpress-org/screenshot-3.jpg) | ![The Meteoprog Weather Widget block in the editor](.wordpress-org/screenshot-4.jpg) |
+
+When you change a widget in the builder later, it changes on every page by itself.
+
+Three templates (Simple, Standard, Maximum), 35+ widget languages, Celsius or Fahrenheit, your own colors and width.
+
+Good to know before you start:
+
+- The widget shows Meteoprog links and branding. They are part of the widget and cannot be removed. The plugin itself adds no links to your site.
+- The daily forecast covers up to 3 days. Weather maps, radar and alerts are not part of the widget.
+- The builder address contains "billing", and the Meteoprog site also sells a separate product for developers, the Meteoprog Weather API. Widgets do not need it.
+- In the Meteoprog builder and on some plugin screens, widgets are called **informers**. The word means the same thing.
+
+## Ways to add a widget
+
+| Where | How |
+|---|---|
+| Block editor (Gutenberg) | The *Meteoprog Weather Widget* block with a list of your widgets |
+| Elementor | The *Meteoprog Weather Widget* in the *Meteoprog Widgets* group |
+| Shortcode | `[meteoprog_informer id="YOUR_INFORMER_ID"]`, or `[meteoprog_informer]` for the default widget |
+| Shortcodes Ultimate | The *Meteoprog Weather* shortcode, `[su_meteoprog_informer id="YOUR_INFORMER_ID"]` |
+| Placeholder in post or page text | `{meteoprog_informer_YOUR_INFORMER_ID}`, or `{meteoprog_informer}` for the default widget |
+| Classic widgets screen | The Legacy Widget (WordPress 4.9–5.7, or newer versions with the Classic Widgets plugin) |
+| Theme template | The `meteoprog_informer()` template tag, see below |
+
+`YOUR_INFORMER_ID` is the widget ID, for example `4652b306-9784-43fa-8aab-641f48e89659`. The plugin settings page has buttons that copy the complete shortcode or placeholder.
+
+A widget is shown only once on a page. For a second copy, create a second widget.
+
+![Elementor widget, shortcode, placeholder and Legacy Widget](.wordpress-org/screenshot-5.jpg)
+
+## For developers
+
+### Template tag
+
+`meteoprog_informer()` returns the widget HTML, so print it with `echo`. Without an ID it returns the default widget. Call it before `wp_footer()`.
+
+```php
+<?php
+if ( function_exists( 'meteoprog_informer' ) ) {
+	echo meteoprog_informer( 'YOUR_INFORMER_ID' );
+}
+```
+
+### WP-CLI
+
+```bash
+wp meteoprog-weather-informers set-key <key>      # set the API key (saved without a check)
+wp meteoprog-weather-informers get-key            # show the current API key (masked)
+wp meteoprog-weather-informers set-default <id>   # set the default widget
+wp meteoprog-weather-informers get-default        # show the default widget
+wp meteoprog-weather-informers refresh            # clear the cache and reload the widget list
+wp meteoprog-weather-informers clear-cache        # clear the cache only
+```
+
+### REST API
+
+`GET /wp-json/meteoprog/v1/informers` returns the list of your widgets. It is read-only and available to logged-in users who can edit posts (`edit_posts`). Each item has `informer_id` and `domain`. The block uses this route. It is not listed in the REST index.
+
+### Filters
+
+| Filter | What it changes |
+|---|---|
+| `meteoprog_loader_url` | The address of the widget loader (default: `https://cdn.meteoprog.net/informerv4/1/loader.js`), for example to serve it from your own domain or proxy |
+| `meteoprog_loader_version` | The version value passed with the loader address (default: the plugin version). Reserved: the loader does not use it yet |
+| `meteoprog_debug_mode` | Switches the local debug mode, in which the widget list comes from built-in sample data instead of a request to Meteoprog (for development only) |
+
+### How the widget loads
+
+For each widget the plugin prints a container, `<div id="meteoprogData_{id}">`, and adds a small local script, `assets/js/loader-fallback.js`, to the footer. After the page has been parsed, this script finds the containers and loads the Meteoprog loader from `cdn.meteoprog.net` asynchronously, so it does not block rendering. Scripts are added only on pages that contain a widget.
+
+## Requirements
+
+- **WordPress:** 4.9–7.2.
+- **PHP:** the code runs on 5.6–8.6 and is tested on 5.6, 7.4, 8.1 and 8.3–8.6. The plugin header says `Requires PHP: 7.0`, so WordPress 5.2 and newer does not activate it on older PHP. PHP 5.6 works only with WordPress 4.9–5.1.
+- A free Meteoprog account and its API key for widgets.
+
+## Development
+
+You need Docker, `make`, a Unix shell (Linux or macOS) and an internet connection: every run rebuilds part of the PHP image and downloads WordPress and PHPUnit. No local PHP, Composer or WordPress is required. Run the commands from the repository root; results are printed to the terminal.
+
+### Repository layout
 
 ```
 .
-├── assets/                # JS and CSS for admin, blocks, and frontend
-├── includes/              # Core classes and integrations
-├── views/                 # Admin UI templates and partials
-├── tests/                 # PHPUnit test suite (WP_Compat_TestCase)
-├── docker/                # Dockerfiles for PHP 5.6–8.6
-├── Makefile               # Test, lint, build, and dist automation
-├── languages/             # POT template for GlotPress
-├── readme.txt             # WordPress.org readme
-├── README.md              # GitHub readme (this file)
-└── dist/                  # Built distributable ZIPs
+├── meteoprog-weather-informers.php   # Plugin header and version
+├── plugin.php                        # Bootstrap
+├── includes/                         # Classes: admin, API, block, CLI, Elementor, front end,
+│                                     # legacy widget; helper functions; Shortcodes Ultimate
+├── views/                            # Admin page templates
+├── assets/                           # JS and CSS: admin page, block, front-end loader
+├── languages/                        # POT template (translations: translate.wordpress.org)
+├── tests/                            # PHPUnit tests
+├── docker/                           # Dockerfiles for PHP 5.6, 7.4, 8.1, 8.3, 8.4, 8.5, 8.6
+├── .wordpress-org/                   # WordPress.org page assets and the Playground blueprint
+├── .github/workflows/                # CI, release and deploy workflows
+├── Makefile                          # Tests, code style, Plugin Check, POT, ZIP build
+├── readme.txt                        # WordPress.org readme
+├── CHANGELOG.md
+└── README.md                         # This file
 ```
 
----
+### Try a change in WordPress
 
-## 🧪 Test Matrix
+Clone the repository into `wp-content/plugins/` of a WordPress site and activate the plugin.
 
-All PHP × WordPress combinations are tested using Docker via the Makefile. The following environments are covered:
+A real widget works only on the site address it was created for, so on a local site the plugin marks it "Domain mismatch" and it does not work. To work on the admin screens, the block or the shortcode output without a Meteoprog account, add `define( 'METEOPROG_DEBUG', true );` to `wp-config.php`: the plugin then accepts any API key and lists sample widgets instead of asking Meteoprog. The sample IDs are not real widgets, so no weather is displayed. Never use this setting on a live site.
 
-| PHP | WordPress                                |
-| --- | ---------------------------------------- |
-| 5.6 | 4.9                                      |
-| 7.4 | 5.8 – 5.9                                |
-| 8.1 | 6.2 – 7.2                                |
-| 8.3 | 6.2 – 7.2 / latest / nightly (daily scheduled) |
-| 8.4 | 6.8.5 – 7.2 / latest / nightly           |
-| 8.5 | 7.1 – 7.2 / latest / nightly             |
-| 8.6 | 7.2 / nightly                            |
+### Tests
 
-Each suite spins up a temporary WordPress install inside Docker, installs PHPUnit + Yoast Polyfills, runs tests, and tears down the DB automatically.
-
----
-
-## 🧪 Local Testing
-
-You can run individual test suites or the full test matrix locally using Docker and Makefile targets.
-
-**Run a specific test (PHP 8.3 + WordPress 7.2):**
-```bash
-make test-php83-wp72
-```
-
-**Run all test suites sequentially (verbose output):**
-```bash
-make testall
-```
-
----
-
-#### 🧩 Available Test Targets
-
-| PHP Version | WordPress Versions |
-|--------------|--------------------|
-| **5.6** | `wp49` |
-| **7.4** | `wp58`, `wp59` |
-| **8.1** | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest` |
-| **8.3** | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest`, `nightly` |
-| **8.4** | `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest`, `nightly` |
-| **8.5** | `wp71`, `wp72`, `latest`, `nightly` |
-| **8.6** | `wp72`, `nightly` |
-
-Each test target automatically starts a dedicated MariaDB container, runs PHPUnit, and then stops the database container.  
-
-Example:  
-```bash
-make test-php81-wp70
-# Equivalent to:
-# start-db php81-wp70
-# stop-db
-```
-
----
-
-### 🧰 Useful Makefile Commands
-
-| Command | Description |
-|----------|-------------|
-| `make i18n-pot` | Generate translation template (`.pot`) |
-| `make phpcs` | Run PHPCS / WPCS checks |
-| `make plugin-check` | Run WordPress Plugin Check tool |
-| `make testall` | Run all test suites sequentially with detailed output |
-
----
-
-📘 **Note:**  
-For CI, tests are executed in parallel across the full matrix (PHP 5.6 → 8.6, WordPress 4.9 → 7.2), but local runs use sequential mode (`make testall`) for clarity.
-
----
-
-### 🧩 Plugin Check Validation
-
-Run the official [WordPress Plugin Check](https://github.com/WordPress/plugin-check) locally to ensure compliance with Plugin Directory guidelines:
+Each test target starts a MariaDB container, installs the given WordPress version and the test suite, runs PHPUnit and stops the database.
 
 ```bash
-make test-plugin-check
+make test-php83-wp72    # one combination: PHP 8.3 + WordPress 7.2
+make testall            # 27 combinations, one after another
 ```
 
-This command runs `wp plugin-check` inside Docker and verifies:
+A target always runs the whole suite in `tests/`; there is no option for a single file. After a failed test run the database container keeps running: stop it with `make stop-db`.
 
-* Proper plugin headers and text domain
-* Correct use of escaping and sanitization functions
-* No usage of disallowed APIs
-* GPL license and translation readiness
+Available targets, as `make test-<php>-<wp>`:
 
----
+| PHP | WordPress |
+|---|---|
+| `php56` | `wp49` |
+| `php74` | `wp58`, `wp59` |
+| `php81` | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest` |
+| `php83` | `wp62`, `wp66`, `wp675`, `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest`, `nightly` |
+| `php84` | `wp685`, `wp694`, `wp70`, `wp71`, `wp72`, `latest`, `nightly` |
+| `php85` | `wp71`, `wp72`, `latest`, `nightly` |
+| `php86` | `wp72`, `nightly` |
 
-### 🔍 Additional QA Checks
+The `latest` target uses the current WordPress release; `nightly` uses the development build.
 
-* **🧩 Plugin Check:** runs automatically in CI (`make test-plugin-check`) to verify plugin headers, i18n, sanitization, and GPL compliance.
-* **🧹 Static Analysis:** enforces WordPress Coding Standards (WPCS), detects deprecated APIs, and ensures proper escaping/sanitization.
-* **🌙 Nightly & Latest Tests:** cover PHP 8.3 (latest + nightly) 8.4 (nightly) and 8.6 (nightly) to ensure forward compatibility with upcoming WordPress releases and daily stability checks.
-* **📅 Daily Schedule:** all nightly and latest builds (PHP 8.3/8.4/8.6) also run automatically every day at 03:00 UTC to validate the latest published release.
+### Other commands
 
----
+| Command | What it does |
+|---|---|
+| `make phpcs-check` | Checks the code against the WordPress Coding Standards (WordPress-Extra, WordPress-Docs) and PHPCompatibilityWP for PHP 5.6–8.4 |
+| `make phpcs-fix` | Fixes what can be fixed automatically |
+| `make test-plugin-check` | Builds the ZIP and runs the official [Plugin Check](https://wordpress.org/plugins/plugin-check/) against it on the latest WordPress; the log is written to `plugin-check.log` |
+| `make i18n-pot` | Regenerates `languages/meteoprog-weather-informers.pot` |
+| `make dist-docker` | Builds `dist/meteoprog-weather-informers.zip` without development files (see `.distignore`) |
 
-## 🧰 Linting and Standards
+### Contributing
 
-WordPress Coding Standards (WPCS) are enforced through Docker:
+Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Keep the code compatible with PHP 5.6 and WordPress 4.9, follow the WordPress Coding Standards, and run `make phpcs-check` and `make test-php83-wp72` before you open a pull request against `main`; CI runs the other combinations.
 
-```bash
-make phpcs-check   # run static analysis
-make phpcs-fix     # auto-fix formatting
-```
+To report a security problem, do not open a public issue: see [SECURITY.md](SECURITY.md).
 
-These use `dealerdirect/phpcodesniffer-composer-installer`, `wp-coding-standards/wpcs`, and `phpcompatibility/phpcompatibility-wp`.
+## Continuous integration and releases
 
----
+The workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main`, on pull requests and on version tags. It:
 
-## 🌐 i18n / Localization
+- generates the POT file.
+- runs the tests on ten combinations: PHP 5.6 with WordPress 4.9; PHP 7.4 with 5.8; PHP 8.1, 8.3 and 8.4, each with 7.1 and 7.2; PHP 8.5 and 8.6 with 7.2.
+- checks the code style (`make phpcs-check`).
+- runs Plugin Check.
 
-Run POT generation with:
+Tests against the latest WordPress release (PHP 8.3) and the nightly build (PHP 8.3, 8.4 and 8.6) run on pushes and every day at 03:00 UTC, but not on pull requests. The daily run tests the latest released version of the plugin. These jobs are allowed to fail: they warn about upcoming WordPress changes.
 
-```bash
-make i18n-pot
-```
+**A release is a Git tag `vX.Y.Z`.** The workflow checks that the tag matches `Version:` in the plugin header, builds the ZIP, creates a GitHub Release and deploys the plugin to the WordPress.org SVN repository. Before the tag, raise the version in `Version:` and `METEOPROG_PLUGIN_VERSION` (`meteoprog-weather-informers.php`) and in `Stable tag:` (`readme.txt`), and add the changes to [CHANGELOG.md](CHANGELOG.md) and to the changelog in `readme.txt`.
 
-This updates `languages/meteoprog-weather-informers.pot` with metadata ready for translate.wordpress.org.
+Two workflows are started by hand: one redeploys the latest GitHub Release to WordPress.org, the other updates the banners, icons and screenshots there from `.wordpress-org/`.
 
----
+## Translations
 
-## 🚀 Distribution Build
+The plugin is translated on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/meteoprog-weather-informers/). The repository keeps only the POT template. Language packs exist for Dutch, Japanese, Polish, Romanian, Russian, Spanish, Turkish and Ukrainian. To add or improve a translation, suggest strings there: no pull request is needed.
 
-Generate a clean distributable ZIP inside Docker:
-
-```bash
-make dist-docker
-```
-
-The `.distignore` excludes all development files (tests, docker, node_modules, etc.). The result appears in `/dist/` as `meteoprog-weather-informers.zip`.
-
----
-
-## 🧱 Continuous Integration
-
-GitHub Actions workflow (`.github/workflows/ci.yml`) runs tests for all supported PHP and WordPress versions using a matrix build strategy. It mirrors local Makefile logic, ensuring every push and PR passes:
-
-* ✅ Build Docker images per PHP version
-* ✅ Run unit tests for each WP version
-* ✅ Run PHPCS linting
-* ✅ Run Plugin Check validation
-* ✅ Run nightly and latest scheduled builds daily
-* ✅ Upload coverage reports (optional)
-
----
+Banners and screenshots for the WordPress.org page are localized too: `.wordpress-org/` has a set for each of these eight languages.
 
 ## 🧩 The widget does not appear on my site. What should I do?
 
-If the **Meteoprog Weather Widget** or shortcode does not appear on your site, try the following steps before opening an issue.  
-This section includes common causes and fixes for optimization plugins and caching tools.
+Look at the published page, not the editor: the editor always shows an info card instead of the weather. Then open the plugin settings page (*Settings → Meteoprog Widgets*) and find the widget in the list:
 
----
+- If its row has a *Preview* button, click it. If the weather appears, your API key and the domain are fine: skip step 2 and check steps 1, 3, 4, 5 and 6.
+- If the row is marked "Domain mismatch", there is no *Preview* button: go to step 2.
+- If the widget is not in the list, or the list is empty, go to step 3.
 
-### 1. ✅ Check your API key
-Go to **Settings → Meteoprog Widgets** and make sure your **Informer API key** is valid.  
-Create or verify it here: [https://billing.meteoprog.com/informer](https://billing.meteoprog.com/informer?utm_source=github&utm_medium=readme&utm_campaign=meteoprog-weather-widgets)
+The [FAQ on WordPress.org](https://wordpress.org/plugins/meteoprog-weather-informers/#faq) covers the same cases more briefly. You can skip the parts marked "For developers".
 
-### 2. 🔑 Verify informer ID and domain
-Ensure the informer ID is active and created for **the same domain** as your website.  
-Informers are domain-bound for security reasons.
+### 1. Is a widget chosen?
 
-Example:
-```php
-[meteoprog_informer id="12345"]
+A block left on "Default widget (from settings)", or a shortcode without a widget ID (`[meteoprog_informer]`), shows nothing until you choose a default widget on the plugin settings page (under *Default Widget*) and click *Save*.
+
+### 2. Does the domain match?
+
+The plugin settings page must show "Domain OK" for the widget. "Domain mismatch" means that the widget was created for another address. In the builder, enter exactly the address from *Settings → General → Site Address (URL)*, including `https://`. `www.example.com` and `example.com` are different addresses. Then click *Refresh list* on the plugin settings page. If you created a new widget instead, it has a new ID: choose it again in every block and shortcode.
+
+A widget does not work on a local or test (staging) copy of the site.
+
+### 3. Is the widget in your list, with the right ID?
+
+The widget must be in the list on the plugin settings page, and the ID in your shortcode must match the ID in that list:
+
+```
+[meteoprog_informer id="4652b306-9784-43fa-8aab-641f48e89659"]
 ```
 
-### 3. ⚙️ Check caching or optimization plugins
-The plugin works with optimization tools such as **WP Rocket**, **Autoptimize** or **LiteSpeed Cache** without extra configuration.  
-Its small local script `assets/js/loader-fallback.js` finds every informer container on the page (`div#meteoprogData_{id}`)
-and loads the Meteoprog CDN loader itself, so widgets appear even if inline scripts are deferred, moved or combined.
+A new widget can take up to 3 minutes to appear in the list. To see it at once, click *Refresh list*.
 
-- **"Delay JavaScript" modes** (WP Rocket, LiteSpeed Cache and others): the widget appears only after the first user interaction
-  (scroll, click, key press). This is expected. To show it immediately, exclude the scripts below from delaying.
-- **The widget never appears**: make sure the optimizer does not remove or break the plugin's scripts.
-  Exclude them from delaying/combining/minifying:
+If the plugin says "Invalid API key", check three things: use the API key for widgets (the Informer API key), not the Meteoprog Weather API key; create at least one widget first; copy the whole key, without spaces. The same message appears when your site cannot connect to `billing.meteoprog.com`. In that case, wait a few minutes and try again, or ask your hosting provider whether your site is allowed to connect to this address.
+
+### 4. Is the same widget on the page twice?
+
+Each widget is shown only once on a page, sidebar and footer included. For a second copy, create a second widget.
+
+### 5. Do you see the code instead of the widget?
+
+If the page shows `[meteoprog_informer ...]`, check on the *Plugins* screen that the plugin is active. If it is, the shortcode is in a place where WordPress does not run shortcodes: put it in a Shortcode block or a Text widget.
+
+If the page shows `{meteoprog_informer...}`, the placeholder is outside the text of a post or page, or it has no real widget ID. Use the shortcode instead.
+
+### 6. Caching and optimization plugins
+
+The plugin works with WP Rocket, LiteSpeed Cache, Autoptimize and similar tools.
+
+- **Page cache.** After you add a widget or change its settings, clear the page cache of your caching plugin, hosting or CDN.
+- **"Delay JavaScript".** With this option the widget appears only after the visitor scrolls, clicks or presses a key. To show it immediately, exclude the two addresses below from the delay.
+- **The widget never appears.** Make sure the optimization plugin does not remove the Meteoprog scripts. In its settings, exclude these from delaying, combining and minifying:
+
   ```
   meteoprog-weather-informers/assets/js/loader-fallback.js
   cdn.meteoprog.net
   ```
-  or, if your tool excludes by inline script ID, all scripts whose ID starts with `meteoprog-`
-  (`meteoprog-data-layer`, `meteoprog-loader-js`, `meteoprog-loader-js-before`).
-- **Page cache**: after adding an informer or changing its settings, clear the page cache so visitors get the updated page.
 
-### 4. 🧩 Check browser console
-If you see errors related to `cdn.meteoprog.net`, the widget may be blocked by an ad blocker or script filter.
+  For developers: if your tool excludes inline scripts by ID, exclude the IDs that start with `meteoprog-` (`meteoprog-data-layer`, `meteoprog-loader-js`, `meteoprog-loader-js-before`).
 
-### 5. 💬 Need help?
-Open an issue with your environment details:  
-👉 [https://github.com/meteoprog/meteoprog-weather-informers/issues](https://github.com/meteoprog/meteoprog-weather-informers/issues)
+### 7. Ad blockers and Content Security Policy
 
----
+Turn off the ad blocker in your browser for your site and reload the page. If the widget appears, the ad blocker was hiding it.
 
-📘 *This section is referenced directly from the WordPress.org plugin page (`readme.txt`).  
-If you’re reading this on GitHub — you’re already viewing the full, always-up-to-date version.*
+For developers: errors in the browser console that mention `cdn.meteoprog.net` mean that the browser blocks the widget, because of an ad blocker or a Content Security Policy. If your site sends a Content Security Policy header, allow:
 
----
+- `script-src` and `connect-src`: `https://cdn.meteoprog.net`
+- `img-src`: `https://cdn.meteoprog.net data:`
+- `style-src`: `'unsafe-inline'` (the widget styles are injected inline; this allows all inline styles on your site)
+- `font-src`: `https://cdn.meteoprog.net https://fonts.gstatic.com`
 
-## 📜 License
+You do not need to allow inline scripts: if your policy blocks them, the widgets still load. Only the `meteoprog_loader_url` filter needs them.
 
-GPLv2 or later — see [license.txt](license.txt)
+### 8. Still not working?
 
----
+Ask in the [support forum on WordPress.org](https://wordpress.org/support/plugin/meteoprog-weather-informers/), or send a request from the Informers section of your Meteoprog account. Write:
 
-**© 2026 Meteoprog — [https://www.meteoprog.com](https://www.meteoprog.com)**
+- the address of the page;
+- how you added the widget (block, shortcode, Elementor, another way);
+- what the plugin settings page shows for the widget;
+- your caching or optimization plugins;
+- your WordPress and PHP versions (*Tools → Site Health → Info*).
+
+## Privacy and external services
+
+The plugin itself does not collect or store personal data about visitors and sets no cookies. In the WordPress database it stores only your API key, the default widget setting and a short-lived cache of your widget list. The API key and the default widget setting stay after the plugin is deleted, unless you first click *Delete Data* under the plugin name on the *Plugins* screen (while the plugin is still active) and confirm.
+
+To display widgets the plugin uses external services:
+
+- **Meteoprog account service** (`billing.meteoprog.com`): your site requests the list of your widgets and sends your API key, the site domain and the plugin version. Only your server contacts this service; it receives no data about your visitors.
+- **Meteoprog CDN** (`cdn.meteoprog.net`): the visitor's browser loads the widget script, styles and weather data.
+- **Google Fonts** (`fonts.gstatic.com`): the visitor's browser downloads the Roboto font used by the widget.
+
+The visitor's browser sends the visitor's IP address and browser information (User-Agent) directly to the Meteoprog CDN and to Google, and may send the address of the page (Referrer). Requests to Meteoprog also contain the widget ID. If a widget uses "Location by visitor IP address", Meteoprog uses the IP address to choose the location: this is why no location permission pop-up is needed. Meteoprog's servers may also set technical cookies.
+
+The plugin does not ask visitors for consent: the widget loads as soon as the page is displayed. The full description, with links to the terms and privacy policies, is in the "Privacy" and "External Services" sections of [readme.txt](readme.txt).
+
+## Support
+
+- Questions about using the plugin: the [support forum on WordPress.org](https://wordpress.org/support/plugin/meteoprog-weather-informers/).
+- Help with creating and setting up a widget: Meteoprog support is free. Send a request from the Informers section of your Meteoprog account.
+- Bugs and feature requests: [GitHub issues](https://github.com/meteoprog/meteoprog-weather-informers/issues). Security problems: do not open an issue, see [SECURITY.md](SECURITY.md).
+
+Is the widget working on your site? An honest [review on WordPress.org](https://wordpress.org/support/plugin/meteoprog-weather-informers/reviews/#new-post) helps other site owners decide. If it is not working yet, write to the support forum first so that we can help.
+
+## License
+
+GPLv2 or later, see [license.txt](license.txt).
+
+© Meteoprog, [meteoprog.com](https://www.meteoprog.com)
