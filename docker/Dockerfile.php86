@@ -78,14 +78,14 @@ RUN set -eux; \
 
 # Install the latest stable Composer (supports PHP 8.3)
 # Downloads: -f fails on an HTTP error instead of saving the error page as the file,
-# --retry repeats the request on timeouts and 5xx answers.
-RUN curl -fsSL --retry 5 --retry-delay 5 -o /tmp/composer-setup.php https://getcomposer.org/installer \
+# --retry repeats the request on timeouts and 5xx answers, with growing pauses (about 4 minutes in all).
+RUN curl -fsSL --retry 8 --retry-max-time 300 -o /tmp/composer-setup.php https://getcomposer.org/installer \
     && php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer \
     && rm /tmp/composer-setup.php \
     && chmod +x /usr/local/bin/composer
 
 # Install WP-CLI
-RUN curl -fsSL --retry 5 --retry-delay 5 -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+RUN curl -fsSL --retry 8 --retry-max-time 300 -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
     && chmod +x /usr/local/bin/wp \
     && php /usr/local/bin/wp --allow-root --version
 
@@ -112,13 +112,8 @@ RUN mkdir -p /root/.wp-cli/packages \
  && wp --allow-root package list
 
 # Install PHPUnit 9.6.x (fully compatible with PHP 8.3)
-RUN curl -fsSL --retry 5 --retry-delay 5 https://phar.phpunit.de/phpunit-9.phar -o /usr/local/bin/phpunit \
+RUN curl -fsSL --retry 8 --retry-max-time 300 https://phar.phpunit.de/phpunit-9.phar -o /usr/local/bin/phpunit \
     && chmod +x /usr/local/bin/phpunit
-
-# Install WP test framework installer (master branch supports WP 6.x+)
-RUN curl -fsSL --retry 5 --retry-delay 5 -o /usr/local/bin/install-wp-tests.sh \
-    https://raw.githubusercontent.com/wp-cli/scaffold-command/master/templates/install-wp-tests.sh \
-    && chmod +x /usr/local/bin/install-wp-tests.sh
 
 # Run basic version checks under the non-root user
 USER user

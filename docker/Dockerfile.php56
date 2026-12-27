@@ -71,25 +71,20 @@ RUN set -eux; \
 
 # Install Composer 2.2 LTS (supports PHP 5.3–8.2)
 # Downloads: -f fails on an HTTP error instead of saving the error page as the file,
-# --retry repeats the request on timeouts and 5xx answers.
-RUN curl -fsSL --retry 5 --retry-delay 5 -o /tmp/composer-setup.php https://getcomposer.org/installer \
+# --retry repeats the request on timeouts and 5xx answers, with growing pauses (about 4 minutes in all).
+RUN curl -fsSL --retry 8 --retry-max-time 300 -o /tmp/composer-setup.php https://getcomposer.org/installer \
     && php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer --version=2.2.22 \
     && rm /tmp/composer-setup.php \
     && chmod +x /usr/local/bin/composer
 
 # Install WP-CLI 2.12.0 (the last release supporting PHP 5.6; WP-CLI 3.x requires PHP 7.2.24+)
-RUN curl -fsSL --retry 5 --retry-delay 5 -o /usr/local/bin/wp https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar \
+RUN curl -fsSL --retry 8 --retry-max-time 300 -o /usr/local/bin/wp https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar \
     && chmod +x /usr/local/bin/wp \
     && php /usr/local/bin/wp --allow-root --version
 
 # Install PHPUnit 5.7 (the last version compatible with PHP 5.6)
-RUN curl -fsSL --retry 5 --retry-delay 5 https://phar.phpunit.de/phpunit-5.7.phar -o /usr/local/bin/phpunit \
+RUN curl -fsSL --retry 8 --retry-max-time 300 https://phar.phpunit.de/phpunit-5.7.phar -o /usr/local/bin/phpunit \
     && chmod +x /usr/local/bin/phpunit
-
-# Install WP test framework installer (pinned to v2.1.1 for legacy WP versions)
-RUN curl -fsSL --retry 5 --retry-delay 5 -o /usr/local/bin/install-wp-tests.sh \
-    https://raw.githubusercontent.com/wp-cli/scaffold-command/v2.1.1/templates/install-wp-tests.sh \
-    && chmod +x /usr/local/bin/install-wp-tests.sh
 
 # Run basic version checks under the non-root user
 USER user
