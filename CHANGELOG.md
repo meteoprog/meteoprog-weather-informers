@@ -5,7 +5,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
-## [v1.0.5] - 2026-12-04
+## [v1.0.5] - 2026-12-27
 
 * 🐞 Fixed: informers did not appear in classic (non-block) themes such as Twenty Twenty-One. The content is rendered after `wp_head` there, so the data layer was empty; IDs rendered after the `<head>` are now printed on `wp_footer` (priority 5, before footer scripts), each ID once per page. Covered by new tests in `tests/test-frontend.php`.
 * 🛡 More robust with optimization / caching plugins (WP Rocket, Autoptimize, LiteSpeed Cache, etc.): `assets/js/loader-fallback.js` now waits for the DOM and adds every informer container found on the page to `window.meteoprogDataLayer` before loading the CDN loader, so widgets work even if inline scripts are delayed, reordered or blocked. The inline data layer push is now idempotent (no duplicate widgets).
@@ -21,6 +21,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 * 🧪 Tests: `setAccessible()` is called only on PHP < 8.1 (deprecated in PHP 8.5).
 * 📝 readme.txt: added Terms of Use and Privacy Policy links to the External Services section.
 * 🧪 CI: added WordPress 7.1 / 7.2 to the test matrix; pinned WP-CLI 2.12.0 for the PHP 5.6 test image (WP-CLI 3.x requires PHP 7.2.24+).
+* 📝 readme.txt rewritten for non-technical site owners: a plain-language description, step-by-step installation, 25 FAQ answers, and the Privacy and External Services sections. The Content Security Policy answer now also lists `data:` for `img-src` and the CDN for `font-src`.
+* 🎨 WordPress.org page: new banner, animated icon and six screenshots (screenshots are now JPEG).
+* 🌍 WordPress.org page: localized screenshots and banners for Dutch, Japanese, Polish, Romanian, Russian, Spanish, Turkish and Ukrainian.
+* 📝 README.md and CONTRIBUTING.md rewritten; inaccurate descriptions of the tests and CI corrected.
+* 🔧 CI: the manual assets workflow now removes obsolete files from the WordPress.org SVN assets directory and sets MIME types; WordPress 7.2 test targets use the final release instead of RC4; the test suite install is retried when a download is broken.
 
 ## [v1.0.4] - 2026-06-03
 
