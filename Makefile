@@ -133,13 +133,21 @@ define RUN_TESTS
 	  -e DB_PASS=$(DB_PASS) \
 	  -v $(SRC_PLUGIN):/src-plugin $(1) \
 	  bash -c 'set -euo pipefail; \
+	    retry() { \
+	      local n=1; \
+	      until "$$@"; do \
+	        if [ "$$n" -ge 4 ]; then echo "ERROR: failed after $$n attempts: $$*"; return 1; fi; \
+	        echo "[Retry] attempt $$n of 4 failed: $$*; waiting $$((n * 20))s..."; \
+	        sleep $$((n * 20)); n=$$((n + 1)); \
+	      done; \
+	    }; \
 	    echo "[Step 0] Priming DNS resolver..."; \
 	    if ! getent hosts wordpress.org > /dev/null 2>&1; then \
 	      echo "ERROR: DNS resolution failed"; exit 1; fi; \
 	    WP_PATH="/tmp/wordpress-$${WP_VERSION}"; \
 	    DB_NAME="$${TEST_DB_NAME}"; \
 	    echo "[Step 1] Download WordPress $${WP_VERSION}"; \
-	    php -d memory_limit=-1 /usr/local/bin/wp core download --path="$$WP_PATH" --version="$${WP_VERSION}" --allow-root; \
+	    retry php -d memory_limit=-1 /usr/local/bin/wp core download --path="$$WP_PATH" --version="$${WP_VERSION}" --force --allow-root; \
 	    echo "[Step 1.1] Drop test database $$DB_NAME"; \
 	    mysql --user=$(DB_USER) --password=$(DB_PASS) --host=$$DB_HOST_REAL -e "DROP DATABASE IF EXISTS $$DB_NAME;"; \
 	    echo "[Step 1.2] Create database $$DB_NAME"; \
@@ -159,14 +167,14 @@ define RUN_TESTS
 	    echo "[Step 5] Install PHPUnit polyfills"; \
 	    cd "$$WP_PATH/wp-content/plugins/$(PLUGIN_NAME)"; \
 	    printf "%s\n" "{\"config\":{\"policy\":{\"advisories\":{\"ignore\":{\"phpunit/phpunit\":{\"on-audit\":false,\"reason\":\"PHPUnit is used only inside temporary Docker test containers and is not shipped in the WordPress plugin distribution.\"}}}}}}" > composer.json; \
-	    composer require --dev $(3) --no-interaction; \
+	    retry composer require --dev $(3) --no-interaction; \
 	    echo "[Step 6] Scaffold plugin test files"; \
 	    wp scaffold plugin-tests $(PLUGIN_NAME) \
 	      --path="$$WP_PATH" --dir="$$WP_PATH/wp-content/plugins/$(PLUGIN_NAME)" --force --allow-root; \
 	    echo "[Step 7] Install WordPress test suite"; \
 	    TESTS_LIB="$${WP_TESTS_DIR:-$${TMPDIR:-/tmp}/wordpress-tests-lib}"; \
 	    TESTS_CFG="$$TESTS_LIB/wp-tests-config.php"; \
-	    for ATTEMPT in 1 2 3; do \
+	    for ATTEMPT in 1 2 3 4 5; do \
 	      rm -rf "$$TESTS_LIB"; \
 	      if echo -e "y\n" | bash bin/install-wp-tests.sh $$DB_NAME $(DB_USER) $(DB_PASS) $$DB_HOST_REAL $${WP_VERSION} \
 	        && [ "$$(head -c 5 "$$TESTS_CFG" 2>/dev/null)" = "<?php" ] \
@@ -174,10 +182,10 @@ define RUN_TESTS
 	        && [ -f "$$TESTS_LIB/includes/bootstrap.php" ]; then \
 	        break; \
 	      fi; \
-	      echo "[Step 7] Test suite install failed or wp-tests-config.php is not PHP (attempt $$ATTEMPT of 3). The file starts with:"; \
+	      echo "[Step 7] Test suite install failed or wp-tests-config.php is not PHP (attempt $$ATTEMPT of 5). The file starts with:"; \
 	      head -c 300 "$$TESTS_CFG" 2>/dev/null || true; echo; \
-	      if [ "$$ATTEMPT" = 3 ]; then echo "ERROR: could not install the WordPress test suite"; exit 1; fi; \
-	      sleep $$((ATTEMPT * 10)); \
+	      if [ "$$ATTEMPT" = 5 ]; then echo "ERROR: could not install the WordPress test suite"; exit 1; fi; \
+	      sleep $$((ATTEMPT * 20)); \
 	    done; \
 	    echo "[Step 8] Run PHPUnit"; \
 	    phpunit --colors=always --bootstrap tests/bootstrap-extra.php --configuration phpunit.xml.dist; \

@@ -70,13 +70,17 @@ RUN set -eux; \
     echo "[Docker] ✅ User ${username} (${UID}:${GID}) ready"
 
 # Install the latest stable Composer (supports PHP >= 7.2.5)
-RUN curl -sS https://getcomposer.org/installer | php \
-    -- --install-dir=/usr/local/bin --filename=composer \
+# Downloads: -f fails on an HTTP error instead of saving the error page as the file,
+# --retry repeats the request on timeouts and 5xx answers.
+RUN curl -fsSL --retry 5 --retry-delay 5 -o /tmp/composer-setup.php https://getcomposer.org/installer \
+    && php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer \
+    && rm /tmp/composer-setup.php \
     && chmod +x /usr/local/bin/composer
 
 # Install WP-CLI
-RUN curl -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
-    && chmod +x /usr/local/bin/wp
+RUN curl -fsSL --retry 5 --retry-delay 5 -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+    && chmod +x /usr/local/bin/wp \
+    && php /usr/local/bin/wp --allow-root --version
 
 # --------------------------------------------------------------------
 # Install wp-cli/dist-archive-command manually through Composer
@@ -101,11 +105,11 @@ RUN mkdir -p /root/.wp-cli/packages \
  && wp --allow-root package list
 
 # Install PHPUnit 7.5 (compatible with WordPress 5.8–5.9)
-RUN curl -Ls https://phar.phpunit.de/phpunit-7.5.phar -o /usr/local/bin/phpunit \
+RUN curl -fsSL --retry 5 --retry-delay 5 https://phar.phpunit.de/phpunit-7.5.phar -o /usr/local/bin/phpunit \
     && chmod +x /usr/local/bin/phpunit
 
 # Install WP test framework installer (pinned to v2.1.1 for legacy WP versions)
-RUN curl -o /usr/local/bin/install-wp-tests.sh \
+RUN curl -fsSL --retry 5 --retry-delay 5 -o /usr/local/bin/install-wp-tests.sh \
     https://raw.githubusercontent.com/wp-cli/scaffold-command/v2.1.1/templates/install-wp-tests.sh \
     && chmod +x /usr/local/bin/install-wp-tests.sh
 
